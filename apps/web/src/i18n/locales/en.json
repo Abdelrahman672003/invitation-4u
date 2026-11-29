@@ -601,6 +601,9 @@
           "For payment issues, send the order or receipt number.",
           "Send the invitation link and a screenshot of the problem if you have one."
         ]
+      },
+      "business": {
+        "title": "Business details"
       }
     },
     "home": {

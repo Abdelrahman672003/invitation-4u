@@ -5,7 +5,9 @@ import {
   CircleHelp,
   Clock,
   Mail,
+  MapPin,
   MessageCircle,
+  Phone,
   Share2,
   Sparkles,
   Tag,
@@ -15,7 +17,7 @@ import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { SocialLinks } from '@/components/ui/SocialLinks';
 import { SOCIAL_LINKS } from '@/lib/social';
-import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '@/lib/contact';
+import { BUSINESS_ADDRESS, BUSINESS_PHONE, SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '@/lib/contact';
 import { cn } from '@/lib/cn';
 import { localized } from '@invite/shared';
 import { ButtonLink } from '@/components/ui/Button';
@@ -352,7 +354,31 @@ export function ContactPage() {
         )}
       </div>
 
-      <div className="mt-12 grid gap-8 md:grid-cols-2">
+      <section className="mt-8 rounded-card border border-line bg-surface p-6">
+        <h2 className="text-lg font-semibold">{t('marketing.contact.business.title')}</h2>
+        <ul className="mt-4 grid gap-4 text-sm text-ink-soft md:grid-cols-3">
+          <li className="flex items-start gap-3">
+            <MapPin className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            <address className="not-italic" dir="ltr">
+              {BUSINESS_ADDRESS}
+            </address>
+          </li>
+          <li className="flex items-start gap-3">
+            <Phone className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            <a href={`tel:${BUSINESS_PHONE.replace(/\s/g, '')}`} dir="ltr" className="hover:underline">
+              {BUSINESS_PHONE}
+            </a>
+          </li>
+          <li className="flex items-start gap-3">
+            <Mail className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="hover:underline">
+              {SUPPORT_EMAIL}
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
         <section className="rounded-card border border-line bg-surface p-6">
           <h2 className="text-lg font-semibold">{t('marketing.contact.help.title')}</h2>
           <ul className="mt-4 space-y-2">
