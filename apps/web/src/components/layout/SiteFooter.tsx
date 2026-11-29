@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/brand/Logo';
 import { SocialLinks } from '@/components/ui/SocialLinks';
+import { BUSINESS_ADDRESS, BUSINESS_PHONE, SUPPORT_EMAIL } from '@/lib/contact';
 
 export function SiteFooter() {
   const { t } = useTranslation();
@@ -37,6 +38,17 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-2 max-w-xs text-sm text-muted">{t('brand.tagline')}</p>
+          <address className="mt-3 max-w-xs text-sm not-italic text-muted" dir="ltr">
+            {BUSINESS_ADDRESS}
+            <br />
+            <a href={`tel:${BUSINESS_PHONE.replace(/\s/g, '')}`} className="hover:underline">
+              {BUSINESS_PHONE}
+            </a>
+            {' · '}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:underline">
+              {SUPPORT_EMAIL}
+            </a>
+          </address>
           <SocialLinks
             className="mt-4"
             linkClassName="size-9 rounded-full bg-sunken text-ink-soft hover:bg-brand-50 hover:text-brand-700"
