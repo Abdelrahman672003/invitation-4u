@@ -30,7 +30,7 @@ npm install
 npm run db:up                 # start MySQL in Docker (also creates the test database on first start)
 npm run db:deploy             # apply migrations
 npm run db:seed               # categories, packages, dev admin (see SEED_ADMIN_* in .env)
-npm run dev                   # API :4000 and web :5173
+npm run dev                   # API :4001 and web :5173
 ```
 
 Open http://localhost:5173. The design-system reference is at `/styleguide` in development.

@@ -1,6 +1,31 @@
 # Payments
 
-## Lemon Squeezy (no company needed)
+## XPay
+
+`PAYMENT_PROVIDER=xpay`, adapter in `modules/payments/xpay.ts` (api.xpay.app, Checkout Sessions).
+Customers pay on XPay's hosted page; nothing sensitive reaches us.
+
+1. Dashboard, Developers, API keys: copy the secret key (`sk_test_...` with Test Mode on).
+2. Developers, Webhooks, Add endpoint: URL `https://<public-host>/api/v1/webhooks/payments/xpay`,
+   events `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`,
+   `.expired`. Copy its `whsec_...` signing secret. The URL must be public https (not localhost).
+3. Set `XPAY_API_KEY` and `XPAY_WEBHOOK_SECRET` (and `XPAY_PAYMENT_METHODS`, default `card`).
+4. Flow: checkout creates a session (amount in piasters, `afterCompletion.redirect.url` =
+   `/payments/return?payment=<our id>`), we store the `cs_` id as the reference and send the customer
+   to the session `url`. The webhook (`XPay-Signature: t=...,v1=...`, HMAC-SHA256 of `t.rawBody`, 5
+   minute tolerance) decides the outcome. `complete` is not `paid`: only `paymentStatus: paid`
+   publishes, so a Fawry session stays pending until `async_payment_succeeded`.
+5. Refund: the admin button calls `POST /refunds` with the payment intent id, then takes the
+   invitation offline. A refund made in the XPay dashboard is not picked up automatically.
+   Admin "reconcile" and the sweeper read the session back with `GET /checkout/sessions/:id`.
+
+Written from the public docs, not a live account. Check on one test payment (card 4508 7500 1574
+1019, expiry 01/39 approves, 05/39 declines, CVV 100): the webhook's `data.object` carries `id`,
+`paymentStatus`, `amountTotal`, `currency` and the payment intent id, `POST /refunds` accepts the
+body without `reason`, and `GET /checkout/sessions/:id` returns the same shape.
+
+## Lemon Squeezy (kept, not used)
+
 
 `PAYMENT_PROVIDER=lemonsqueezy`, adapter in `modules/payments/lemonsqueezy.ts`. Lemon Squeezy is the
 merchant of record, so it takes the payment, handles tax and pays us out.

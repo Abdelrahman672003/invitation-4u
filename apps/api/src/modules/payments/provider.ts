@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma.js';
 import { lemonSqueezyProvider } from './lemonsqueezy.js';
 import { paymobProvider } from './paymob.js';
 import { InvalidSignatureError } from './signature-error.js';
+import { xpayProvider } from './xpay.js';
 
 export type ProviderOutcome = 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
 
@@ -128,5 +129,6 @@ export function getProvider(name: string = env.PAYMENT_PROVIDER): PaymentProvide
   if (name === 'test') return testProvider;
   if (name === 'paymob') return paymobProvider;
   if (name === 'lemonsqueezy') return lemonSqueezyProvider;
+  if (name === 'xpay') return xpayProvider;
   throw new Error(`Unknown payment provider: ${name}`);
 }

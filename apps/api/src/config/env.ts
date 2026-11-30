@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  API_PORT: z.coerce.number().int().positive().default(4000),
+  API_PORT: z.coerce.number().int().positive().default(4001),
   DATABASE_URL: z.string().url(),
   APP_URL: z.string().url().default('http://localhost:5173'),
   CORS_ORIGINS: z
@@ -28,7 +28,22 @@ const envSchema = z.object({
     .default('false')
     .transform((value) => value === 'true'),
   /** Payment provider adapter. Only the simulated 'test' provider exists until a real one is chosen. */
-  PAYMENT_PROVIDER: z.enum(['test', 'paymob', 'lemonsqueezy']).default('test'),
+  PAYMENT_PROVIDER: z.enum(['test', 'paymob', 'lemonsqueezy', 'xpay']).default('test'),
+  /** XPay; the API key and the webhook secret are required once PAYMENT_PROVIDER=xpay. */
+  XPAY_API_KEY: z.string().optional(),
+  /** The `whsec_` signing secret of the webhook endpoint registered in the XPay dashboard. */
+  XPAY_WEBHOOK_SECRET: z.string().optional(),
+  XPAY_BASE_URL: z.string().url().default('https://api.xpay.app'),
+  /** Comma-separated: card, fawry, valu, apple_pay. */
+  XPAY_PAYMENT_METHODS: z
+    .string()
+    .default('card')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((method) => method.trim())
+        .filter(Boolean),
+    ),
   /** Lemon Squeezy (merchant of record); all of these are required once PAYMENT_PROVIDER=lemonsqueezy. */
   LEMONSQUEEZY_API_KEY: z.string().optional(),
   LEMONSQUEEZY_STORE_ID: z.string().optional(),
@@ -108,6 +123,13 @@ if (env.PAYMENT_PROVIDER === 'lemonsqueezy') {
   ).filter((key) => !env[key]);
   if (missing.length > 0) {
     throw new Error(`PAYMENT_PROVIDER=lemonsqueezy needs ${missing.join(', ')}.`);
+  }
+}
+
+if (env.PAYMENT_PROVIDER === 'xpay') {
+  const missing = (['XPAY_API_KEY', 'XPAY_WEBHOOK_SECRET'] as const).filter((key) => !env[key]);
+  if (missing.length > 0) {
+    throw new Error(`PAYMENT_PROVIDER=xpay needs ${missing.join(', ')}.`);
   }
 }
 
