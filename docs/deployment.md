@@ -32,9 +32,8 @@ The stack is named `invite`, so the volumes are `invite_db-data`, `invite_app-da
 
 - A small Linux server (1 GB RAM is enough to start) with Docker, the Compose plugin and `git`.
 - Its public IP address (or a domain pointing at it), and port 80 open.
-- A Lemon Squeezy store with its product, API key and webhook. The first deploy uses **test mode**
-  (the same store as development, but a webhook that points at the server); going live later means
-  swapping in the live-mode values, because test and live keys, variants and webhooks are separate.
+- An XPay account with an API key and a webhook endpoint. Try **test mode** (`sk_test_`) first; going
+  live means swapping in the live key and webhook secret.
 - The domain (`invitation-4u.com`) pointing at the server, with HTTPS provided in front of it
   (for example Cloudflare). Branch `production` is the one the server pulls: `git clone -b production <repository> invite`.
 
@@ -63,22 +62,20 @@ docker compose exec -e ADMIN_EMAIL=you@example.com -e ADMIN_PASSWORD='change-me-
 
 Open `http://<server address>/health` (should answer `ok`) and sign in as the administrator.
 
-## Payments (Lemon Squeezy, test mode first)
+## Payments (XPay, test mode first)
 
-1. With Lemon Squeezy's **Test mode** switched on, take the store id, a variant id and an API key (Settings → API).
-2. Settings → Webhooks (test mode): add `https://invitation-4u.com/api/v1/webhooks/payments/lemonsqueezy`
-   with a signing secret of at most 40 characters, events `order_created` and `order_refunded`.
-   A plain-`http` address or a bare IP may be refused, which is why the domain with HTTPS is needed.
-3. Put the four values in `.env.production`, then `docker compose up -d api`.
-4. Pay with the test card `4242 4242 4242 4242`, check the invitation publishes, refund it from the
-   admin panel, and check it goes offline.
+1. In the XPay dashboard (Developers → API keys) take the secret key (`sk_test_…` in test mode).
+2. Developers → Webhooks: add `https://invitation-4u.com/api/v1/webhooks/payments/xpay` with the events
+   Checkout Session Completed, Async Payment Succeeded and Async Payment Failed, and copy its `whsec_…` secret.
+3. Put `PAYMENT_PROVIDER=xpay`, `XPAY_API_KEY` and `XPAY_WEBHOOK_SECRET` in `.env.production`, then
+   `docker compose up -d api`.
+4. Pay with the test card `4508 7500 1574 1019` (expiry 01/39, CVV 100) and check the invitation publishes.
 
-To go live: activate the store (payout and identity details; confirm Egypt is a supported payout
-country), create the live product and variant, a live API key and a live webhook, replace the four
-values in `.env.production` and run `docker compose up -d api`. Then repeat step 4 with a real card.
+To go live: switch XPay to live mode, create the live webhook, replace the two values and run
+`docker compose up -d api`. Then repeat step 4 with a real card.
 
-Details and assumptions to verify are in `docs/payments.md`. Receipts and refund notices are sent to
-the customer by Lemon Squeezy itself.
+Details are in `docs/payments.md`. Receipts and refund notices are emailed by the platform when
+`EMAIL_PROVIDER=smtp`.
 
 ## Updating
 
@@ -145,8 +142,8 @@ See `.env.example` for development and `.env.production.example` for production.
 | `COOKIE_SECURE`, `ALLOW_INSECURE_HTTP` | `false` and `true` for plain http. With `COOKIE_SECURE=false` the API refuses to start in production unless `ALLOW_INSECURE_HTTP=true` |
 | `TRUST_PROXY` | Set to `1` by compose: the web container's nginx is the only proxy in front of the API |
 | `WEB_PORT` | The one published port, default `80` (read by compose from the shell or a `.env` file next to it) |
-| `PAYMENT_PROVIDER` | `lemonsqueezy` (or `paymob`); `test` is refused in production |
-| `LEMONSQUEEZY_*` | API key, store id, variant id, webhook secret (max 40 characters), currency |
+| `PAYMENT_PROVIDER` | `xpay` (or `paymob`); `test` is refused in production |
+| `XPAY_API_KEY`, `XPAY_WEBHOOK_SECRET` | XPay secret key and the endpoint's `whsec_` signing secret |
 | `PAYMENT_SWEEP_ENABLED` | `true` re-checks stuck pending payments |
 | `BACKUP_KEEP_DAYS`, `BACKUP_INTERVAL_HOURS` | Optional, read by compose for the backup service |
 | `EMAIL_PROVIDER` | Only `console` exists, so password-reset emails are not delivered; the "forgot password" link is hidden for now |
@@ -157,7 +154,7 @@ development admin when `NODE_ENV=production`.
 ## Before announcing it
 
 - [ ] Replace any API key that was ever pasted into a chat or committed.
-- [ ] The legal pages (terms, privacy, refund) are final, since Lemon Squeezy checks them when activating the store.
+- [ ] The legal pages (terms, privacy, refund) are final.
 - [ ] A restore from a backup has been tested.
 - [ ] Uptime monitoring (for example UptimeRobot on `/health`) and error tracking are on.
 - [ ] Real email sending is added, then the "forgot password" link is restored (it is commented out in `AuthPages.tsx`).

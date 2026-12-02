@@ -717,7 +717,7 @@
         },
         {
           "h": "Payments",
-          "p": "Payments are processed by Lemon Squeezy as the Merchant of Record, which collects payment, issues the receipt and handles applicable taxes. We never store your card details. Your statement may show Lemon Squeezy or our name. A paid invitation is published only after payment is confirmed."
+          "p": "Payments are processed by the XPay payment gateway, which collects the payment securely. We never store your card details. A paid invitation is published only after payment is confirmed."
         },
         {
           "h": "Refunds",
@@ -758,7 +758,7 @@
         },
         {
           "h": "Payments",
-          "p": "Lemon Squeezy processes payments as the Merchant of Record and collects card and billing details under its own policy. We receive only what we need to confirm a payment (status, amount and reference) and never see your card details."
+          "p": "The XPay payment gateway processes payments and collects card details under its own policy. We receive only what we need to confirm a payment (status, amount and reference) and never see your card details."
         },
         {
           "h": "Cookies",
@@ -799,7 +799,7 @@
         },
         {
           "h": "When the money arrives",
-          "p": "The refund goes back to the payment method you used, through Lemon Squeezy. It usually appears within 5 to 10 business days depending on your card's bank."
+          "p": "The refund goes back to the payment method you used. It usually appears within 5 to 10 business days depending on your card's bank."
         },
         {
           "h": "Special cases",
@@ -1011,7 +1011,7 @@
     "payTitle": "Choose a package to publish",
     "payBody": "You pay once per invitation. After payment is confirmed the invitation is published automatically.",
     "payAndPublish": "Pay and publish",
-    "redirectNote": "When you press \"Pay and publish\" you will be taken to our secure payment platform (Lemon Squeezy) to pay, then brought back to our site automatically.",
+    "redirectNote": "When you press \"Pay and publish\" you will be taken to our secure payment platform (XPay) to pay, then brought back to our site automatically.",
     "redirecting": "Taking you to the secure payment platform… please keep this page open.",
     "lastFailed": "Your last payment attempt did not go through. You can try again.",
     "views_one": "Opened {{count}} time",

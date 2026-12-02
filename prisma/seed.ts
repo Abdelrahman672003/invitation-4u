@@ -124,10 +124,12 @@ async function main() {
         role: 'ADMIN',
       },
     });
-    console.log(`Seeded admin user ${email}`);
+    process.stdout.write(`Seeded admin user ${email}
+`);
   }
 
-  console.log('Seed complete.');
+  process.stdout.write('Seed complete.
+');
 }
 
 main()

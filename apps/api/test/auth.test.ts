@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../src/lib/prisma.js';
 import { hashToken } from '../src/lib/tokens.js';
-import { emailService } from '../src/services/email.js';
+import { devOutbox } from '../src/services/email.js';
 import { ORIGIN, app, createUser, resetDatabase, signIn } from './helpers.js';
 
 beforeEach(resetDatabase);
@@ -113,7 +113,7 @@ describe('login and logout', () => {
 describe('password recovery', () => {
   it('responds identically for unknown emails and sends a link for known ones', async () => {
     const { user } = await createUser({ email: 'reset@example.com' });
-    emailService.sent.length = 0;
+    devOutbox.length = 0;
 
     const unknown = await request(app).post(api('/auth/forgot-password')).set('Origin', ORIGIN).send({ email: 'nobody@example.com' });
     const known = await request(app).post(api('/auth/forgot-password')).set('Origin', ORIGIN).send({ email: user.email });
@@ -121,16 +121,16 @@ describe('password recovery', () => {
     expect(unknown.status).toBe(202);
     expect(known.status).toBe(202);
     expect(unknown.body).toEqual(known.body);
-    expect(emailService.sent).toHaveLength(1);
-    expect(emailService.sent[0]?.text).toContain('/reset-password?token=');
+    expect(devOutbox).toHaveLength(1);
+    expect(devOutbox[0]?.text).toContain('/reset-password?token=');
   });
 
   it('resets the password once, revokes sessions and rejects reuse', async () => {
     const { user, password } = await createUser();
     const oldAgent = await signIn(user.email, password);
-    emailService.sent.length = 0;
+    devOutbox.length = 0;
     await request(app).post(api('/auth/forgot-password')).set('Origin', ORIGIN).send({ email: user.email });
-    const token = decodeURIComponent(/token=([^\s]+)/.exec(emailService.sent[0]!.text)![1]!);
+    const token = decodeURIComponent(/token=([^\s]+)/.exec(devOutbox[0]!.text)![1]!);
 
     const reset = await request(app)
       .post(api('/auth/reset-password'))
@@ -152,9 +152,9 @@ describe('password recovery', () => {
 
   it('stores only token hashes', async () => {
     const { user } = await createUser();
-    emailService.sent.length = 0;
+    devOutbox.length = 0;
     await request(app).post(api('/auth/forgot-password')).set('Origin', ORIGIN).send({ email: user.email });
-    const token = decodeURIComponent(/token=([^\s]+)/.exec(emailService.sent[0]!.text)![1]!);
+    const token = decodeURIComponent(/token=([^\s]+)/.exec(devOutbox[0]!.text)![1]!);
     const row = await prisma.passwordResetToken.findFirstOrThrow({ where: { userId: user.id } });
     expect(row.tokenHash).toBe(hashToken(token));
     expect(row.tokenHash).not.toBe(token);

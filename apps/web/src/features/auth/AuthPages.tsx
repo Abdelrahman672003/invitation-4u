@@ -106,7 +106,6 @@ export function LoginPage() {
             <PasswordInput autoComplete="current-password" {...props} {...register('password')} />
           )}
         </Field>
-        {/* Hidden until real email sending exists: the reset link is only printed in the API console.
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
@@ -115,7 +114,6 @@ export function LoginPage() {
             {t('auth.login.forgot')}
           </Link>
         </div>
-        */}
         <Button type="submit" size="lg" block loading={login.isPending}>
           {t('auth.login.submit')}
         </Button>

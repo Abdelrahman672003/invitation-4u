@@ -10,6 +10,7 @@ import { env } from '../../config/env.js';
 import { recordAudit } from '../../lib/audit.js';
 import { AppError } from '../../lib/errors.js';
 import { getDummyHash, hashPassword, verifyPassword } from '../../lib/password.js';
+import { logger } from '../../lib/logger.js';
 import { prisma } from '../../lib/prisma.js';
 import { generateToken, hashToken } from '../../lib/tokens.js';
 import { emailService } from '../../services/email.js';
@@ -64,13 +65,18 @@ export async function requestPasswordReset(input: ForgotPasswordInput): Promise<
 
   const link = `${env.APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
   const isArabic = user.locale === 'ar';
-  await emailService.send({
-    to: user.email,
-    subject: isArabic ? 'إعادة تعيين كلمة المرور' : 'Reset your password',
-    text: isArabic
-      ? `مرحبًا ${user.name}،\n\nلإعادة تعيين كلمة المرور افتح الرابط التالي خلال ساعة:\n${link}\n\nإذا لم تطلب ذلك يمكنك تجاهل هذه الرسالة.`
-      : `Hi ${user.name},\n\nOpen this link within one hour to reset your password:\n${link}\n\nIf you did not request this, you can ignore this email.`,
-  });
+  // A failed send must not change the answer: otherwise the response would reveal which emails exist.
+  try {
+    await emailService.send({
+      to: user.email,
+      subject: isArabic ? 'إعادة تعيين كلمة المرور' : 'Reset your password',
+      text: isArabic
+        ? `مرحبًا ${user.name}،\n\nلإعادة تعيين كلمة المرور افتح الرابط التالي خلال ساعة:\n${link}\n\nإذا لم تطلب ذلك يمكنك تجاهل هذه الرسالة.`
+        : `Hi ${user.name},\n\nOpen this link within one hour to reset your password:\n${link}\n\nIf you did not request this, you can ignore this email.`,
+    });
+  } catch (error) {
+    logger.error('Password reset email failed', { error: String(error) });
+  }
 }
 
 export async function resetPassword(input: ResetPasswordInput): Promise<void> {

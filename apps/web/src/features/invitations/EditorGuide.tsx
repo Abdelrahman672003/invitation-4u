@@ -58,7 +58,7 @@ export function EditorGuide({
     <div
       role="dialog"
       aria-label={t('editor.guide.label')}
-      className="fixed bottom-20 start-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-5 shadow-lift md:bottom-6"
+      className="fixed bottom-20 start-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-5 shadow-lift md:bottom-6 md:start-auto md:end-6"
     >
       <p className="text-xs font-medium text-brand-700">
         {t('editor.guide.stepOf', { current: step + 1, total: GUIDE_STEPS.length })}

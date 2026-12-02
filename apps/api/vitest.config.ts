@@ -20,6 +20,9 @@ export default defineConfig({
       NODE_ENV: 'test',
       DATABASE_URL: testDatabaseUrl,
       CORS_ORIGINS: 'http://localhost:5173',
+      // Tests never reach a real gateway or mail server, whatever the developer's .env says.
+      PAYMENT_PROVIDER: 'test',
+      EMAIL_PROVIDER: 'console',
     },
   },
 });

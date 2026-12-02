@@ -1,4 +1,5 @@
 import { normalizeEmail } from '@invite/shared';
+import { logger } from '../lib/logger.js';
 import { hashPassword } from '../lib/password.js';
 import { prisma } from '../lib/prisma.js';
 
@@ -26,7 +27,7 @@ async function main() {
       role: 'ADMIN',
     },
   });
-  console.log(`Administrator ready: ${normalized}`);
+  logger.info(`Administrator ready: ${normalized}`);
 }
 
 main()

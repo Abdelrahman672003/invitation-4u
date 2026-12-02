@@ -24,29 +24,6 @@ Written from the public docs, not a live account. Check on one test payment (car
 `paymentStatus`, `amountTotal`, `currency` and the payment intent id, `POST /refunds` accepts the
 body without `reason`, and `GET /checkout/sessions/:id` returns the same shape.
 
-## Lemon Squeezy (kept, not used)
-
-
-`PAYMENT_PROVIDER=lemonsqueezy`, adapter in `modules/payments/lemonsqueezy.ts`. Lemon Squeezy is the
-merchant of record, so it takes the payment, handles tax and pays us out.
-
-1. Create a store, then a product with one variant (any price; each checkout overrides it).
-2. Settings → API: create a key. Settings → Webhooks: add
-   `https://<public-host>/api/v1/webhooks/payments/lemonsqueezy`, choose a signing secret, and tick
-   `order_created` and `order_refunded`.
-3. Fill the `LEMONSQUEEZY_*` variables (`.env.example`): API key, store id, variant id, signing secret.
-4. Prices are stored in EGP, but the store charges in its own currency (USD). Each checkout converts
-   at `LEMONSQUEEZY_RATE` (EGP per USD). The webhook is accepted only if the charged subtotal equals
-   what that payment asked for, so a tampered or mismatched order never publishes an invitation.
-5. Refund: the admin refund button calls Lemon Squeezy's refund endpoint, then takes the invitation
-   offline. A refund made in their dashboard arrives as `order_refunded` with the same effect.
-
-To verify with one test-mode order: the custom data we send comes back in `meta.custom_data`, the
-`order_created` payload has `attributes.subtotal` / `currency` / `status`, and
-`POST /v1/orders/{id}/refund` is accepted. Lemon Squeezy cannot look an order up by our reference, so
-the admin "reconcile" button reports no record; it retries failed webhooks itself.
-Confirm in their payout settings that Egypt is a supported payout country before relying on it.
-
 # Paymob
 
 Cards only for now. Everything Paymob-specific lives in `apps/api/src/modules/payments/paymob.ts`

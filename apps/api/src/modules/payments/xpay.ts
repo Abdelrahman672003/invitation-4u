@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { env } from '../../config/env.js';
 import { AppError } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
 import type { PaymentProvider, ProviderEvent } from './provider.js';
 import { InvalidSignatureError } from './signature-error.js';
 
@@ -53,6 +54,8 @@ async function call(method: 'GET' | 'POST', path: string, body?: Json, idempoten
   }
   const data = (await response.json().catch(() => null)) as Json | null;
   if (!response.ok || !data) {
+    // XPay's reason (no secrets: the request body and key are not logged) so a rejection can be diagnosed.
+    logger.error('XPay request rejected', { method, path, status: response.status, response: data });
     throw new AppError(502, 'INTERNAL_ERROR', 'The payment gateway rejected the request');
   }
   return data;

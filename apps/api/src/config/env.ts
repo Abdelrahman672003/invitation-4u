@@ -28,7 +28,7 @@ const envSchema = z.object({
     .default('false')
     .transform((value) => value === 'true'),
   /** Payment provider adapter. Only the simulated 'test' provider exists until a real one is chosen. */
-  PAYMENT_PROVIDER: z.enum(['test', 'paymob', 'lemonsqueezy', 'xpay']).default('test'),
+  PAYMENT_PROVIDER: z.enum(['test', 'paymob', 'xpay']).default('test'),
   /** XPay; the API key and the webhook secret are required once PAYMENT_PROVIDER=xpay. */
   XPAY_API_KEY: z.string().optional(),
   /** The `whsec_` signing secret of the webhook endpoint registered in the XPay dashboard. */
@@ -44,16 +44,6 @@ const envSchema = z.object({
         .map((method) => method.trim())
         .filter(Boolean),
     ),
-  /** Lemon Squeezy (merchant of record); all of these are required once PAYMENT_PROVIDER=lemonsqueezy. */
-  LEMONSQUEEZY_API_KEY: z.string().optional(),
-  LEMONSQUEEZY_STORE_ID: z.string().optional(),
-  /** Any product variant of the store; each checkout overrides its price with the package price. */
-  LEMONSQUEEZY_VARIANT_ID: z.string().optional(),
-  LEMONSQUEEZY_WEBHOOK_SECRET: z.string().optional(),
-  /** Currency the Lemon Squeezy store charges in. */
-  LEMONSQUEEZY_CURRENCY: z.string().length(3).default('USD'),
-  /** How many units of the package currency (EGP) one unit of the store currency buys. */
-  LEMONSQUEEZY_RATE: z.coerce.number().positive().default(50),
   /** Paymob (Accept) credentials; all required once PAYMENT_PROVIDER=paymob. */
   PAYMOB_BASE_URL: z.string().url().default('https://accept.paymob.com'),
   PAYMOB_SECRET_KEY: z.string().optional(),
@@ -82,8 +72,13 @@ const envSchema = z.object({
   /** Where customer photos are stored on disk. Back this directory up and mount it on a volume in production. */
   UPLOAD_DIR: z.string().default('./uploads'),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-  EMAIL_PROVIDER: z.enum(['console']).default('console'),
+  /** `smtp` sends through any SMTP server (a free Gmail or Brevo account works); `console` only logs. */
+  EMAIL_PROVIDER: z.enum(['console', 'smtp']).default('console'),
   EMAIL_FROM: z.string().default('Invitation 4u <no-reply@example.com>'),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -112,17 +107,10 @@ if (env.PAYMENT_PROVIDER === 'paymob') {
   }
 }
 
-if (env.PAYMENT_PROVIDER === 'lemonsqueezy') {
-  const missing = (
-    [
-      'LEMONSQUEEZY_API_KEY',
-      'LEMONSQUEEZY_STORE_ID',
-      'LEMONSQUEEZY_VARIANT_ID',
-      'LEMONSQUEEZY_WEBHOOK_SECRET',
-    ] as const
-  ).filter((key) => !env[key]);
+if (env.EMAIL_PROVIDER === 'smtp') {
+  const missing = (['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD'] as const).filter((key) => !env[key]);
   if (missing.length > 0) {
-    throw new Error(`PAYMENT_PROVIDER=lemonsqueezy needs ${missing.join(', ')}.`);
+    throw new Error(`EMAIL_PROVIDER=smtp needs ${missing.join(', ')}.`);
   }
 }
 
