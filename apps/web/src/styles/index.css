@@ -65,6 +65,18 @@
 
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* A slow bob for small decorative icons: lively, never distracting. */
+  --animate-float: float 3.6s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
   --animate-fade-up: fade-up 0.5s var(--ease-soft) both;
   @keyframes fade-up {
     from {

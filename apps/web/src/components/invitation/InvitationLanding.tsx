@@ -110,12 +110,21 @@ type RevealVariant = 'up' | 'fade' | 'zoom' | 'start' | 'end';
 
 /** Where each reveal starts from, before the content settles into place. */
 const revealFrom: Record<RevealVariant, string> = {
-  up: 'translate-y-10',
+  up: 'translate-y-20',
   fade: '',
-  zoom: 'scale-90',
+  zoom: 'scale-75 -rotate-2',
   // "start" and "end" follow the reading direction, so they mirror in Arabic.
-  start: 'ltr:-translate-x-12 rtl:translate-x-12',
-  end: 'ltr:translate-x-12 rtl:-translate-x-12',
+  start: 'ltr:-translate-x-24 rtl:translate-x-24 ltr:-rotate-2 rtl:rotate-2',
+  end: 'ltr:translate-x-24 rtl:-translate-x-24 ltr:rotate-2 rtl:-rotate-2',
+};
+
+/** A soft overshoot for pop-ins, a smooth glide for everything else. */
+const revealEase: Record<RevealVariant, string> = {
+  up: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  fade: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  zoom: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+  start: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
+  end: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
 };
 
 /**
@@ -155,12 +164,15 @@ function Reveal({
   return (
     <div
       ref={ref}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+      style={{
+        transitionTimingFunction: revealEase[variant],
+        ...(delay ? { transitionDelay: `${delay}ms` } : null),
+      }}
       className={cn(
-        'relative z-10 transition-[opacity,transform,filter] duration-[900ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+        'relative z-10 transition-[opacity,transform,filter] duration-[1100ms] motion-reduce:transition-none',
         shown
-          ? 'translate-x-0 translate-y-0 scale-100 opacity-100 blur-0'
-          : cn('opacity-0 blur-[3px]', revealFrom[variant]),
+          ? 'translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100 blur-0'
+          : cn('opacity-0 blur-[4px]', revealFrom[variant]),
         className,
       )}
     >
@@ -995,7 +1007,7 @@ function Tile({
       />
       {icon && (
         <div
-          className="relative mx-auto mb-3 grid size-12 place-items-center rounded-full text-white"
+          className="relative mx-auto mb-3 grid size-12 animate-float place-items-center rounded-full text-white motion-reduce:animate-none"
           style={{ background: `linear-gradient(135deg, ${accent}, ${shade(accent, -0.3)})` }}
           aria-hidden
         >
