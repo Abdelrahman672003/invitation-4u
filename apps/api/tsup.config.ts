@@ -6,6 +6,7 @@ export default defineConfig({
     index: 'src/index.ts',
     seed: '../../prisma/seed.ts',
     'create-admin': 'src/scripts/create-admin.ts',
+    'reset-data': 'src/scripts/reset-data.ts',
   },
   format: ['esm'],
   target: 'node22',
