@@ -10,7 +10,9 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
-    port: 5173,
+    // Not 5173: other local projects tend to hold it, and strictPort stops vite from quietly moving.
+    port: 5174,
+    strictPort: true,
     // Same-origin API in development so the session cookie just works.
     proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:4001' },
   },

@@ -1,11 +1,10 @@
+import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 
 /** The panel each guide step opens ('' = none), in order. The last step points at the publish button. */
 export const GUIDE_STEPS = [
-  { key: 'welcome', panel: '' },
-  { key: 'design', panel: 'design' },
   { key: 'details', panel: 'details' },
   { key: 'optional', panel: 'optional' },
   { key: 'landing', panel: 'landing' },
@@ -38,7 +37,9 @@ export function EditorGuide({
   manageHref,
   missing,
   onStep,
+  onFocusField,
   onClose,
+  sidebarWidth,
 }: {
   step: number;
   /** Required details still empty; the details step cannot be passed until this is empty. */
@@ -46,7 +47,11 @@ export function EditorGuide({
   /** Where the last step leads: the share-and-guests page, where the customer pays and publishes. */
   manageHref: string;
   onStep: (step: number) => void;
+  /** Opens the editor at one of the missing fields so it can be filled in right away. */
+  onFocusField: (key: string) => void;
   onClose: () => void;
+  /** Width of the editing panel, so on a laptop the card sits in the preview area beside it. */
+  sidebarWidth: number;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -58,43 +63,52 @@ export function EditorGuide({
     <div
       role="dialog"
       aria-label={t('editor.guide.label')}
-      className="fixed bottom-20 start-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-5 shadow-lift md:bottom-6 md:start-auto md:end-6"
+      className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] start-2 z-50 w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface p-3 shadow-lift sm:w-[min(22rem,calc(100vw-2rem))] md:bottom-6 md:start-[var(--guide-start)] md:rounded-2xl md:p-5"
+      style={{ '--guide-start': `${sidebarWidth + 24}px` } as CSSProperties}
     >
-      <p className="text-xs font-medium text-brand-700">
-        {t('editor.guide.stepOf', { current: step + 1, total: GUIDE_STEPS.length })}
-      </p>
-      <h2 className="mt-1 text-lg font-semibold">{t(`editor.guide.steps.${current.key}.title`)}</h2>
-      <p className="mt-1.5 text-sm text-ink-soft">{t(`editor.guide.steps.${current.key}.body`)}</p>
-      {blocked && (
-        <div
-          role="status"
-          className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800"
-        >
-          <p className="font-medium">{t('editor.guide.fillFirst')}</p>
-          <ul className="mt-1 list-inside list-disc">
-            {missing.map((key) => (
-              <li key={key}>{t(`editor.missing.${key}`, { defaultValue: key })}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div className="mt-3 flex gap-1" aria-hidden>
-        {GUIDE_STEPS.map((item, index) => (
-          <span
-            key={item.key}
-            className={`h-1 flex-1 rounded-full ${index <= step ? 'bg-brand-600' : 'bg-sunken'}`}
-          />
-        ))}
-      </div>
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-brand-700">
+          {t('editor.guide.stepOf', { current: step + 1, total: GUIDE_STEPS.length })}
+        </p>
         <button
           type="button"
           onClick={onClose}
-          className="text-sm text-ink-soft underline hover:text-ink"
+          className="text-xs text-ink-soft underline hover:text-ink"
         >
           {t('editor.guide.skip')}
         </button>
-        <div className="flex gap-2">
+      </div>
+      <h2 className="mt-1 text-sm font-semibold md:text-lg">
+        {t(`editor.guide.steps.${current.key}.title`)}
+      </h2>
+      <p className="mt-0.5 line-clamp-2 text-xs text-ink-soft md:mt-1.5 md:line-clamp-none md:text-sm">
+        {t(`editor.guide.steps.${current.key}.body`)}
+      </p>
+      {blocked && (
+        <div role="status" className="mt-2 flex flex-wrap items-center gap-1.5 text-xs md:text-sm">
+          <span className="font-medium text-ink-soft">{t('editor.guide.fillFirst')}</span>
+          {missing.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onFocusField(key)}
+              className="rounded-full bg-warning-50 px-2.5 py-1 font-medium text-warning-600 hover:bg-brand-50"
+            >
+              {t(`editor.missing.${key}`, { defaultValue: key })}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="mt-2.5 flex items-center gap-2 md:mt-4">
+        <div className="flex flex-1 gap-1" aria-hidden>
+          {GUIDE_STEPS.map((item, index) => (
+            <span
+              key={item.key}
+              className={`h-1 flex-1 rounded-full ${index <= step ? 'bg-brand-600' : 'bg-sunken'}`}
+            />
+          ))}
+        </div>
+        <div className="flex gap-1.5">
           {step > 0 && (
             <Button size="sm" variant="secondary" onClick={() => onStep(step - 1)}>
               {t('editor.guide.back')}
@@ -109,7 +123,7 @@ export function EditorGuide({
               navigate(manageHref);
             }}
           >
-            {t(last ? 'editor.guide.finish' : step === 0 ? 'editor.guide.start' : 'editor.guide.next')}
+            {t(last ? 'editor.guide.finish' : 'editor.guide.next')}
           </Button>
         </div>
       </div>

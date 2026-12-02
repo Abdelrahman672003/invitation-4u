@@ -33,44 +33,61 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-24 border-t border-line bg-surface/60">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="mt-12 border-t border-line bg-surface/60 sm:mt-24">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-10 md:py-10">
         <div>
           <Logo />
           <p className="mt-2 max-w-xs text-sm text-muted">{t('brand.tagline')}</p>
-          <address className="mt-3 max-w-xs text-sm not-italic text-muted" dir="ltr">
-            {BUSINESS_ADDRESS}
-            <br />
-            <a href={`tel:${BUSINESS_PHONE.replace(/\s/g, '')}`} className="hover:underline">
-              {BUSINESS_PHONE}
-            </a>
-            {' · '}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:underline">
-              {SUPPORT_EMAIL}
-            </a>
+          {/* The details are left-to-right text, but each line starts at the page's own start edge. */}
+          <address className="mt-3 max-w-xs space-y-0.5 text-sm not-italic text-muted">
+            <p>
+              <bdi dir="ltr">{BUSINESS_ADDRESS}</bdi>
+            </p>
+            <p>
+              <a
+                href={`tel:${BUSINESS_PHONE.replace(/\s/g, '')}`}
+                className="inline-block py-1 hover:underline md:py-0"
+              >
+                <bdi dir="ltr">{BUSINESS_PHONE}</bdi>
+              </a>
+            </p>
+            <p>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="inline-block py-1 hover:underline md:py-0"
+              >
+                <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
+              </a>
+            </p>
           </address>
           <SocialLinks
             className="mt-4"
             linkClassName="size-9 rounded-full bg-sunken text-ink-soft hover:bg-brand-50 hover:text-brand-700"
           />
         </div>
-        {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <h2 className="mb-3 text-sm font-semibold text-ink">{column.title}</h2>
-            <ul className="space-y-2 text-sm text-ink-soft">
-              {column.links.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to} className="hover:text-ink hover:underline">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        {/* On a phone the link columns sit side by side; from md up they join the page grid. */}
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4 md:contents">
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h2 className="mb-1 text-sm font-semibold text-ink md:mb-3">{column.title}</h2>
+              <ul className="text-sm text-ink-soft">
+                {column.links.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="inline-block py-2 text-[13px] hover:text-ink hover:underline md:py-1.5 md:text-sm"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-sm text-muted sm:flex-row sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-center text-sm text-muted sm:flex-row sm:justify-between sm:px-6 sm:text-start">
           <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
           <p>{t('footer.madeIn')}</p>
         </div>

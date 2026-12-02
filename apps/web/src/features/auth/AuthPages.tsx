@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { MailCheck, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -248,7 +249,13 @@ export function ForgotPasswordPage() {
   );
 }
 
-const resetFormSchema = resetPasswordSchema.pick({ password: true });
+const resetFormSchema = resetPasswordSchema
+  .pick({ password: true })
+  .extend({ confirm: z.string().min(1, 'validation.required') })
+  .refine((value) => value.password === value.confirm, {
+    path: ['confirm'],
+    message: 'validation.passwordMismatch',
+  });
 
 export function ResetPasswordPage() {
   const { t } = useTranslation();
@@ -261,7 +268,7 @@ export function ResetPasswordPage() {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<{ password: string }>({ resolver: zodResolver(resetFormSchema) });
+  } = useForm<{ password: string; confirm: string }>({ resolver: zodResolver(resetFormSchema) });
 
   if (reset.isSuccess) {
     return (
@@ -304,6 +311,11 @@ export function ResetPasswordPage() {
         >
           {(props) => (
             <PasswordInput autoComplete="new-password" {...props} {...register('password')} />
+          )}
+        </Field>
+        <Field label={t('profile.password.confirm')} error={errors.confirm?.message}>
+          {(props) => (
+            <PasswordInput autoComplete="new-password" {...props} {...register('confirm')} />
           )}
         </Field>
         <Button type="submit" size="lg" block loading={reset.isPending}>

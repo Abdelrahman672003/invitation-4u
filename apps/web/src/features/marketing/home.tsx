@@ -64,11 +64,11 @@ export function PremiumHeading({
   center?: boolean;
 }) {
   return (
-    <div className={cn('mb-12 max-w-2xl', center && 'mx-auto text-center')}>
+    <div className={cn('mb-6 max-w-2xl sm:mb-12', center && 'mx-auto text-center')}>
       {eyebrow && (
         <p
           className={cn(
-            'mb-3 text-sm font-medium uppercase tracking-[0.2em]',
+            'mb-2 text-xs font-medium uppercase tracking-[0.2em] sm:mb-3 sm:text-sm',
             dark ? 'text-gold-300' : 'text-gold-600',
           )}
         >
@@ -77,17 +77,24 @@ export function PremiumHeading({
       )}
       <h2
         className={cn(
-          'font-display text-3xl font-semibold leading-tight sm:text-4xl',
+          'font-display text-2xl font-semibold leading-tight sm:text-4xl',
           dark ? 'text-white' : 'text-ink',
         )}
       >
         {title}
       </h2>
-      <div className={cn('mt-5 flex', center && 'justify-center')} aria-hidden>
+      <div className={cn('mt-3 flex sm:mt-5', center && 'justify-center')} aria-hidden>
         <span className={cn('block h-px w-20', dark ? 'bg-gold-400' : 'bg-gold-500')} />
       </div>
       {subtitle && (
-        <p className={cn('mt-5 text-lg', dark ? 'text-brand-100' : 'text-ink-soft')}>{subtitle}</p>
+        <p
+          className={cn(
+            'mt-3 text-base sm:mt-5 sm:text-lg',
+            dark ? 'text-brand-100' : 'text-ink-soft',
+          )}
+        >
+          {subtitle}
+        </p>
       )}
     </div>
   );
@@ -104,7 +111,7 @@ export function Band({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn('px-4 py-20 sm:px-6 sm:py-24', className)}>
+    <section id={id} className={cn('px-4 py-10 sm:px-6 sm:py-24', className)}>
       <div className="mx-auto max-w-6xl">{children}</div>
     </section>
   );
@@ -246,22 +253,25 @@ function PhoneEnvelope({
     <div
       aria-hidden
       className={cn(
-        'pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 overflow-hidden rounded-[2rem] px-5 transition-opacity duration-700',
+        'pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden rounded-[1.7rem] transition-opacity duration-700 sm:rounded-[2rem]',
         stage === 'page' ? 'opacity-0' : 'opacity-100',
       )}
       style={{ background: look.background }}
     >
-      <p className="text-center text-xs tracking-wide" style={{ color: look.ink }}>
-        {t('landing.envelopeLabel')}
-      </p>
-      <div className="w-[92%]">
-        <EnvelopeArt
-          variant={variant}
-          palette={design.palette}
-          opened={stage !== 'closed'}
-          title={title}
-          label={t('landing.envelopeLabel')}
-        />
+      {/* On a phone the envelope is laid out at 375px wide and scaled down, like the page behind it. */}
+      <div className="flex w-[375px] flex-col items-center justify-center gap-5 px-5 [zoom:0.542] sm:w-full sm:[zoom:1]">
+        <p className="text-center text-xs tracking-wide" style={{ color: look.ink }}>
+          {t('landing.envelopeLabel')}
+        </p>
+        <div className="w-[92%]">
+          <EnvelopeArt
+            variant={variant}
+            palette={design.palette}
+            opened={stage !== 'closed'}
+            title={title}
+            label={t('landing.envelopeLabel')}
+          />
+        </div>
       </div>
     </div>
   );
@@ -284,27 +294,30 @@ export function PhoneDemo({
   return (
     <div
       className={cn(
-        'relative mx-auto w-[17.5rem] rounded-[2.6rem] border-[9px] border-[#15121f] bg-[#15121f] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6)] sm:w-[19.5rem]',
+        'relative mx-auto w-[13.5rem] rounded-[2.2rem] border-[7px] border-[#15121f] bg-[#15121f] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6)] sm:w-[19.5rem] sm:rounded-[2.6rem] sm:border-[9px]',
         className,
       )}
       role="img"
       aria-label="Invitation preview"
     >
       <span
-        className="absolute left-1/2 top-0 z-20 h-5 w-24 -translate-x-1/2 rounded-b-2xl bg-[#15121f]"
+        className="absolute left-1/2 top-0 z-20 h-4 w-20 -translate-x-1/2 rounded-b-2xl bg-[#15121f] sm:h-5 sm:w-24"
         aria-hidden
       />
-      <AutoScroll className="h-[34rem] overflow-y-auto rounded-[2rem] bg-canvas sm:h-[37rem]">
+      <AutoScroll className="h-[24rem] overflow-y-auto overflow-x-hidden rounded-[1.7rem] bg-canvas sm:h-[37rem] sm:rounded-[2rem]">
         {demo ? (
-          <InvitationLanding
-            embedded
-            design={demo.design}
-            content={demo.content}
-            text={demo.text}
-            eventDate={demo.eventDate}
-            locale={locale}
-            rsvp={<RsvpSample locale={locale} />}
-          />
+          // On a phone the small screen shows a real 375px-wide page, scaled down so its details show.
+          <div className="w-[375px] [zoom:0.542] sm:w-auto sm:[zoom:1]">
+            <InvitationLanding
+              embedded
+              design={demo.design}
+              content={demo.content}
+              text={demo.text}
+              eventDate={demo.eventDate}
+              locale={locale}
+              rsvp={<RsvpSample locale={locale} />}
+            />
+          </div>
         ) : (
           <div className="h-full animate-pulse bg-sunken" />
         )}
@@ -330,26 +343,28 @@ const anatomyIcons: LucideIcon[] = [
 /** The sections every invitation page is made of. */
 export function Anatomy({ items }: { items: Item[] }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {items.map((item, index) => {
         const Icon = anatomyIcons[index] ?? Sparkles;
         return (
           <li
             key={item.title}
-            className="group relative overflow-hidden rounded-3xl border border-gold-200 bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
+            className="group relative overflow-hidden rounded-2xl border border-gold-200 bg-surface p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:rounded-3xl sm:p-6"
           >
             <span
-              className="absolute -end-2 -top-1 font-display text-9xl font-semibold text-gold-100 transition-colors group-hover:text-gold-200"
+              className="absolute -end-1 -top-1 font-display text-6xl font-semibold text-gold-100 transition-colors group-hover:text-gold-200 sm:-end-2 sm:text-9xl"
               aria-hidden
             >
               {index + 1}
             </span>
             <div className="relative">
-              <div className="mb-5 grid size-12 place-items-center rounded-2xl bg-brand-800 text-gold-300">
-                <Icon className="size-6" aria-hidden />
+              <div className="mb-3 grid size-10 place-items-center rounded-xl bg-brand-800 text-gold-300 sm:mb-5 sm:size-12 sm:rounded-2xl">
+                <Icon className="size-5 sm:size-6" aria-hidden />
               </div>
-              <h3 className="font-display text-xl font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{item.body}</p>
+              <h3 className="font-display text-base font-semibold sm:text-xl">{item.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-soft sm:mt-2 sm:text-sm">
+                {item.body}
+              </p>
             </div>
           </li>
         );
@@ -375,7 +390,7 @@ export function OccasionShowcase() {
       <div
         role="tablist"
         aria-label={t('marketing.home.designs.title')}
-        className="mb-10 flex flex-wrap justify-center gap-2"
+        className="mb-5 flex flex-wrap justify-center gap-1.5 sm:mb-10 sm:gap-2"
       >
         {categories.data?.map((category) => {
           const Icon = categoryIcons[category.slug] ?? Heart;
@@ -388,7 +403,7 @@ export function OccasionShowcase() {
               aria-selected={on}
               onClick={() => setSelected(category.slug)}
               className={cn(
-                'inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-medium transition-colors',
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors sm:gap-2 sm:px-5 sm:py-2.5 sm:text-base',
                 on
                   ? 'border-brand-800 bg-brand-800 text-white shadow-soft'
                   : 'border-line-strong bg-surface text-ink-soft hover:border-gold-400 hover:text-ink',
@@ -401,11 +416,14 @@ export function OccasionShowcase() {
         })}
       </div>
       {active && (
-        <p className="mx-auto mb-10 max-w-xl text-center text-ink-soft">
+        <p className="mx-auto mb-6 max-w-xl text-center text-sm text-ink-soft sm:mb-10 sm:text-base">
           {t(`categories.${active}`, { defaultValue: '' })}
         </p>
       )}
-      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" role="tabpanel">
+      <ul
+        className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4"
+        role="tabpanel"
+      >
         {templates.isPending &&
           Array.from({ length: 4 }, (_, index) => (
             <li key={index} className="aspect-[3/4] animate-pulse rounded-[1.75rem] bg-sunken" />
@@ -416,7 +434,7 @@ export function OccasionShowcase() {
           </li>
         ))}
       </ul>
-      <div className="mt-12 text-center">
+      <div className="mt-6 text-center sm:mt-12">
         <Link
           // to={active ? `/categories/${active}` : '/templates'}
           to={'/templates'}
@@ -434,17 +452,19 @@ const toolIcons: LucideIcon[] = [Users, BarChart3, Send, Eye, Languages, Lock];
 /** What the host gets after publishing. */
 export function Tools({ items }: { items: Item[] }) {
   return (
-    <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-10 sm:gap-y-10 lg:grid-cols-3">
       {items.map((item, index) => {
         const Icon = toolIcons[index] ?? Sparkles;
         return (
-          <li key={item.title} className="flex gap-4">
-            <div className="grid size-12 shrink-0 place-items-center rounded-full border border-gold-300 text-gold-600">
+          <li key={item.title} className="flex flex-col gap-2 sm:flex-row sm:gap-4">
+            <div className="grid size-10 shrink-0 place-items-center rounded-full border border-gold-300 text-gold-600 sm:size-12">
               <Icon className="size-5" aria-hidden />
             </div>
             <div>
-              <h3 className="font-display text-lg font-semibold">{item.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{item.body}</p>
+              <h3 className="font-display text-base font-semibold sm:text-lg">{item.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-soft sm:mt-1.5 sm:text-sm">
+                {item.body}
+              </p>
             </div>
           </li>
         );
@@ -456,18 +476,20 @@ export function Tools({ items }: { items: Item[] }) {
 /** Four numbered steps on a dark band, joined by a gold line. */
 export function DarkSteps({ items }: { items: Item[] }) {
   return (
-    <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="relative grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-10 lg:grid-cols-4">
       <span
         className="absolute inset-x-0 top-5 hidden h-px bg-gradient-to-r from-transparent via-gold-400/50 to-transparent lg:block"
         aria-hidden
       />
       {items.map((item, index) => (
         <li key={item.title} className="relative text-center">
-          <span className="relative mx-auto mb-5 grid size-10 place-items-center rounded-full border border-gold-400 bg-brand-900 font-display text-lg font-semibold text-gold-300">
+          <span className="relative mx-auto mb-3 grid size-9 place-items-center rounded-full border border-gold-400 bg-brand-900 font-display text-base font-semibold text-gold-300 sm:mb-5 sm:size-10 sm:text-lg">
             {index + 1}
           </span>
-          <h3 className="font-display text-xl font-semibold text-white">{item.title}</h3>
-          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-brand-100">
+          <h3 className="font-display text-base font-semibold text-white sm:text-xl">
+            {item.title}
+          </h3>
+          <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-brand-100 sm:mt-2 sm:text-sm">
             {item.body}
           </p>
         </li>
@@ -482,7 +504,7 @@ export function DarkBackdrop() {
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       <div className="absolute -start-32 -top-32 size-[28rem] rounded-full bg-gold-500/20 blur-3xl" />
       <div className="absolute -bottom-40 -end-24 size-[26rem] rounded-full bg-brand-500/30 blur-3xl" />
-      <div className="absolute inset-x-0 top-6 mx-auto w-40 text-gold-400/50">
+      <div className="absolute inset-x-0 top-6 mx-auto hidden w-40 text-gold-400/50 sm:block">
         <OrnamentGraphic kind="floral" className="h-auto w-full" />
       </div>
     </div>

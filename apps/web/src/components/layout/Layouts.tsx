@@ -39,6 +39,9 @@ function ScrollToHash() {
 }
 
 export function SiteLayout() {
+  const { pathname } = useLocation();
+  // The editor fills the screen by itself; a footer under it would only make the page scroll away from its toolbar.
+  const editing = /^\/invitations\/[^/]+\/edit/.test(pathname);
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
@@ -46,7 +49,7 @@ export function SiteLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <SiteFooter />
+      {!editing && <SiteFooter />}
     </div>
   );
 }
@@ -78,24 +81,42 @@ export function AuthLayout() {
   );
 }
 
-export function PageContainer({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">{children}</div>;
+export function PageContainer({
+  children,
+  compact = false,
+}: {
+  children: ReactNode;
+  /** Tighter top and bottom space on a phone, for pages where the main action should show at once. */
+  compact?: boolean;
+}) {
+  return (
+    <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 sm:py-14 ${compact ? 'py-4' : 'py-10'}`}>
+      {children}
+    </div>
+  );
 }
 
 export function PageHeader({
   title,
   subtitle,
   actions,
+  oneLine = false,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  /** Keep the title on one line (cut with an ellipsis if it is too long). */
+  oneLine?: boolean;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 text-ink-soft">{subtitle}</p>}
+    <div className="mb-5 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+      <div className="min-w-0">
+        <h1
+          className={`text-2xl font-semibold sm:text-4xl ${oneLine ? 'truncate' : 'max-sm:text-2xl sm:text-4xl'}`}
+        >
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1 text-sm text-ink-soft sm:mt-2 sm:text-base">{subtitle}</p>}
       </div>
       {actions}
     </div>

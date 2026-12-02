@@ -50,7 +50,7 @@ export function Modal({
   if (!open) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto bg-ink/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] grid grid-cols-[minmax(0,1fr)] place-items-center overflow-y-auto bg-ink/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div

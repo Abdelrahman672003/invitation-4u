@@ -135,6 +135,7 @@
     "venue": "Almasa Hotel — Cairo"
   },
   "dashboard": {
+    "payNow": "Pay now",
     "welcome": "Welcome, {{name}}",
     "subtitle": "All your invitations and guest responses in one place.",
     "create": "New invitation",
@@ -970,15 +971,7 @@
       "finish": "Go to share & publish",
       "fillFirst": "Fill in the required details to continue:",
       "restart": "Show the guide",
-      "steps": {
-        "welcome": {
-          "title": "Welcome 👋",
-          "body": "We will walk you through it step by step until your invitation is published and ready to send. Everything saves automatically, and you can skip this guide any time."
-        },
-        "design": {
-          "title": "Pick a design",
-          "body": "Choose the template you like and change its colour if you want. The preview updates right away."
-        },
+      "steps": {
         "details": {
           "title": "Write the event details",
           "body": "Names, date, time and place. Each field has an example showing what to write."

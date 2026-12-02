@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { ChevronDown, ImagePlus } from 'lucide-react';
+import { ChevronDown, ImagePlus, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ColorInput } from '@/components/ui/Pickers';
 import { cn } from '@/lib/cn';
@@ -17,6 +17,7 @@ export function AccordionSection({
   icon,
   title,
   summary,
+  warning,
   open,
   onToggle,
   children,
@@ -25,6 +26,8 @@ export function AccordionSection({
   icon: ReactNode;
   title: string;
   summary?: string;
+  /** Set while required details are missing in this section: a small yellow sign shows, with this as its label. */
+  warning?: string;
   open: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -50,7 +53,16 @@ export function AccordionSection({
             {icon}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{title}</span>
+            <span className="flex items-center gap-1.5 font-semibold">
+              {title}
+              {warning && (
+                <TriangleAlert
+                  className="size-4 shrink-0 text-amber-500"
+                  role="img"
+                  aria-label={warning}
+                />
+              )}
+            </span>
             {summary && (
               <span className="block truncate text-xs font-normal text-ink-soft">{summary}</span>
             )}

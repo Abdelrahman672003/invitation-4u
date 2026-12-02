@@ -52,10 +52,12 @@ function Page({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
-      {subtitle && <p className="mt-3 max-w-2xl text-ink-soft">{subtitle}</p>}
-      <div className="mt-10">{children}</div>
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10">
+      <h1 className="text-2xl font-semibold sm:text-4xl">{title}</h1>
+      {subtitle && (
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:mt-3 sm:text-base">{subtitle}</p>
+      )}
+      <div className="mt-5 sm:mt-10">{children}</div>
     </div>
   );
 }
@@ -78,21 +80,21 @@ export function HomePage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-brand-900 via-brand-800 to-brand-900 px-4 pb-24 pt-20 text-white sm:px-6 lg:pt-28">
+      <section className="relative isolate overflow-hidden bg-gradient-to-b from-brand-900 via-brand-800 to-brand-900 px-4 pb-10 pt-8 text-white sm:px-6 sm:pb-24 sm:pt-20 lg:pt-28">
         <DarkBackdrop />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 sm:gap-16 lg:grid-cols-[1.1fr_1fr]">
           <div className="animate-fade-up text-center lg:text-start">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-400/50 px-4 py-1.5 text-sm font-medium text-gold-200">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold-400/50 px-3 py-1 text-xs font-medium text-gold-200 sm:mb-5 sm:px-4 sm:py-1.5 sm:text-sm">
               <Sparkles className="size-4" aria-hidden />
               {t('marketing.hero.eyebrow')}
             </p>
-            <h1 className="font-display text-5xl font-semibold leading-[1.1] text-white sm:text-6xl">
+            <h1 className="font-display text-4xl font-semibold leading-[1.1] text-white sm:text-6xl">
               {t('marketing.hero.title')}
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-brand-100 lg:mx-0">
+            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-brand-100 sm:mt-6 sm:text-lg lg:mx-0">
               {t('marketing.hero.subtitle')}
             </p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <div className="mt-5 flex flex-wrap justify-center gap-2 sm:mt-9 sm:gap-3 lg:justify-start">
               <ButtonLink to="/register" variant="gold" size="lg">
                 {t('marketing.hero.primary')}
                 <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden />
@@ -106,7 +108,7 @@ export function HomePage() {
                 {t('marketing.hero.secondary')}
               </ButtonLink>
             </div>
-            <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-brand-100 lg:justify-start">
+            <ul className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-brand-100 sm:mt-10 sm:gap-x-6 sm:gap-y-2 sm:text-sm lg:justify-start">
               {points.map((point) => (
                 <li key={point} className="inline-flex items-center gap-2">
                   <Check className="size-4 text-gold-300" aria-hidden />
@@ -176,7 +178,7 @@ export function HomePage() {
 
       <section
         id="how-it-works"
-        className="relative isolate scroll-mt-16 overflow-hidden bg-brand-900 px-4 py-20 sm:px-6 sm:py-24"
+        className="relative isolate scroll-mt-16 overflow-hidden bg-brand-900 px-4 py-10 sm:px-6 sm:py-24"
       >
         <DarkBackdrop />
         <div className="relative mx-auto max-w-6xl">
@@ -196,10 +198,10 @@ export function HomePage() {
           subtitle={t('marketing.pricing.subtitle')}
         />
         <PricingCards />
-        <h3 className="mb-3 mt-12 text-center font-display text-xl font-semibold">
+        <h3 className="mb-3 mt-8 text-center font-display text-lg font-semibold sm:mt-12 sm:text-xl">
           {t('marketing.pricingPage.includes')}
         </h3>
-        <ul className="mx-auto flex max-w-3xl flex-wrap justify-center gap-x-8 gap-y-2 text-ink-soft">
+        <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-ink-soft sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8 sm:gap-y-2 sm:text-base">
           {included.map((line) => (
             <li key={line} className="inline-flex items-center gap-2">
               <Check className="size-4 text-success-600" aria-hidden />
@@ -218,14 +220,14 @@ export function HomePage() {
           <FaqList items={faq} />
           <Link
             to="/contact"
-            className="mt-6 inline-block text-sm font-medium text-brand-700 hover:underline"
+            className="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline"
           >
             {t('marketing.faq.more')}
           </Link>
         </div>
       </Band>
 
-      <Band className="bg-canvas !py-16">
+      <Band className="bg-canvas !py-8 sm:!py-16">
         <CtaBand />
       </Band>
     </>
@@ -256,12 +258,12 @@ export function CategoryPage() {
       subtitle={category ? t(`categories.${category.slug}`, { defaultValue: '' }) : undefined}
     >
       {category && category.subtypes.length > 0 && (
-        <p className="-mt-4 mb-8 text-sm text-ink-soft">
+        <p className="-mt-2 mb-4 text-xs text-ink-soft sm:-mt-4 sm:mb-8 sm:text-sm">
           {t('marketing.categories.subtypes')}:{' '}
           {category.subtypes.map((subtype) => localized(subtype, locale)).join(' · ')}
         </p>
       )}
-      <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4">
         {templates.data?.map((template) => (
           <li key={template.id}>
             <TemplateCard template={template} />
@@ -282,9 +284,9 @@ export function ContactPage() {
     : '';
   const tips = t('marketing.contact.tips.items', { returnObjects: true }) as string[];
   const channelClass =
-    'group flex flex-col rounded-card border border-line bg-surface p-6 shadow-soft transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-lift';
+    'group flex flex-col rounded-card border border-line bg-surface p-4 shadow-soft transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-lift sm:p-6';
   const iconClass =
-    'grid size-12 place-items-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-700 group-hover:text-white';
+    'grid size-10 place-items-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-700 group-hover:text-white sm:size-12';
   const helpLinks = [
     { to: '/#faq', icon: CircleHelp, label: t('marketing.contact.help.faq') },
     { to: '/refund-policy', icon: Undo2, label: t('marketing.contact.help.refund') },
@@ -292,28 +294,41 @@ export function ContactPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10">
       <header className="mx-auto max-w-2xl text-center">
-        <p className="text-sm font-medium text-brand-700">{t('marketing.contact.eyebrow')}</p>
-        <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{t('marketing.contact.title')}</h1>
-        <p className="mt-3 text-ink-soft">{t('marketing.contact.subtitle')}</p>
-        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-success-50 px-4 py-1.5 text-sm font-medium text-success-700">
+        <p className="text-xs font-medium text-brand-700 sm:text-sm">
+          {t('marketing.contact.eyebrow')}
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold sm:mt-2 sm:text-4xl">
+          {t('marketing.contact.title')}
+        </h1>
+        <p className="mt-2 text-sm text-ink-soft sm:mt-3 sm:text-base">
+          {t('marketing.contact.subtitle')}
+        </p>
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-medium text-success-700 sm:mt-5 sm:px-4 sm:py-1.5 sm:text-sm">
           <Clock className="size-4" aria-hidden />
           {t('marketing.contact.hours')}
         </p>
       </header>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
         {whatsappHref && (
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={channelClass}>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(channelClass, 'col-span-2 md:col-span-1')}
+          >
             <span className={iconClass}>
               <MessageCircle className="size-6" aria-hidden />
             </span>
-            <h2 className="mt-4 text-lg font-semibold">{t('marketing.contact.whatsapp.title')}</h2>
-            <p className="mt-1 flex-1 text-sm text-ink-soft">
+            <h2 className="mt-3 text-base font-semibold sm:mt-4 sm:text-lg">
+              {t('marketing.contact.whatsapp.title')}
+            </h2>
+            <p className="mt-1 flex-1 text-xs text-ink-soft sm:text-sm">
               {t('marketing.contact.whatsapp.body')}
             </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700">
+            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 sm:mt-4">
               {t('marketing.contact.whatsapp.cta')}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </span>
@@ -324,9 +339,16 @@ export function ContactPage() {
             <span className={iconClass}>
               <Mail className="size-6" aria-hidden />
             </span>
-            <h2 className="mt-4 text-lg font-semibold">{t('marketing.contact.emailLabel')}</h2>
-            <p className="mt-1 flex-1 text-sm text-ink-soft">{t('marketing.contact.emailBody')}</p>
-            <span className="mt-4 text-sm font-medium text-brand-700" dir="ltr">
+            <h2 className="mt-3 text-base font-semibold sm:mt-4 sm:text-lg">
+              {t('marketing.contact.emailLabel')}
+            </h2>
+            <p className="mt-1 flex-1 text-xs text-ink-soft sm:text-sm">
+              {t('marketing.contact.emailBody')}
+            </p>
+            <span
+              className="mt-3 break-all text-[11px] font-medium text-brand-700 sm:mt-4 sm:text-sm"
+              dir="ltr"
+            >
               {SUPPORT_EMAIL}
             </span>
           </a>
@@ -336,8 +358,10 @@ export function ContactPage() {
             <span className={iconClass}>
               <Share2 className="size-6" aria-hidden />
             </span>
-            <h2 className="mt-4 text-lg font-semibold">{t('marketing.contact.follow')}</h2>
-            <p className="mt-1 flex-1 text-sm text-ink-soft">
+            <h2 className="mt-3 text-base font-semibold sm:mt-4 sm:text-lg">
+              {t('marketing.contact.follow')}
+            </h2>
+            <p className="mt-1 flex-1 text-xs text-ink-soft sm:text-sm">
               {t('marketing.contact.socialBody')}
             </p>
             <SocialLinks
@@ -354,39 +378,43 @@ export function ContactPage() {
         )}
       </div>
 
-      <section className="mt-8 rounded-card border border-line bg-surface p-6">
-        <h2 className="text-lg font-semibold">{t('marketing.contact.business.title')}</h2>
-        <ul className="mt-4 grid gap-4 text-sm text-ink-soft md:grid-cols-3">
+      <section className="mt-4 rounded-card border border-line bg-surface p-4 sm:mt-8 sm:p-6">
+        <h2 className="text-base font-semibold sm:text-lg">
+          {t('marketing.contact.business.title')}
+        </h2>
+        <ul className="mt-3 grid gap-3 text-sm text-ink-soft sm:mt-4 sm:gap-4 md:grid-cols-3">
           <li className="flex items-start gap-3">
             <MapPin className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-            <address className="not-italic" dir="ltr">
-              {BUSINESS_ADDRESS}
+            <address className="not-italic">
+              <bdi dir="ltr">{BUSINESS_ADDRESS}</bdi>
             </address>
           </li>
           <li className="flex items-start gap-3">
             <Phone className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-            <a href={`tel:${BUSINESS_PHONE.replace(/\s/g, '')}`} dir="ltr" className="hover:underline">
-              {BUSINESS_PHONE}
+            <a href={`tel:${BUSINESS_PHONE.replace(/\s/g, '')}`} className="hover:underline">
+              <bdi dir="ltr">{BUSINESS_PHONE}</bdi>
             </a>
           </li>
           <li className="flex items-start gap-3">
             <Mail className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-            <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="hover:underline">
-              {SUPPORT_EMAIL}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:underline">
+              <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
             </a>
           </li>
         </ul>
       </section>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
-        <section className="rounded-card border border-line bg-surface p-6">
-          <h2 className="text-lg font-semibold">{t('marketing.contact.help.title')}</h2>
-          <ul className="mt-4 space-y-2">
+      <div className="mt-4 grid gap-4 sm:mt-8 sm:gap-8 md:grid-cols-2">
+        <section className="rounded-card border border-line bg-surface p-4 sm:p-6">
+          <h2 className="text-base font-semibold sm:text-lg">
+            {t('marketing.contact.help.title')}
+          </h2>
+          <ul className="mt-2 sm:mt-4 sm:space-y-2">
             {helpLinks.map(({ to, icon: Icon, label }) => (
               <li key={to}>
                 <Link
                   to={to}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-sm text-ink-soft transition-colors hover:bg-sunken hover:text-ink sm:px-3 sm:text-base"
                 >
                   <Icon className="size-5 text-brand-700" aria-hidden />
                   <span className="flex-1">{label}</span>
@@ -396,9 +424,11 @@ export function ContactPage() {
             ))}
           </ul>
         </section>
-        <section className="rounded-card border border-line bg-surface p-6">
-          <h2 className="text-lg font-semibold">{t('marketing.contact.tips.title')}</h2>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
+        <section className="rounded-card border border-line bg-surface p-4 sm:p-6">
+          <h2 className="text-base font-semibold sm:text-lg">
+            {t('marketing.contact.tips.title')}
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm text-ink-soft sm:mt-4 sm:space-y-2.5">
             {tips.map((tip) => (
               <li key={tip} className="flex gap-2.5">
                 <Check className="mt-0.5 size-4 shrink-0 text-success-600" aria-hidden />
@@ -418,11 +448,13 @@ export function LegalPage({ doc }: { doc: 'terms' | 'privacy' | 'refund' }) {
   return (
     <Page title={t(`legal.${doc}.title`)}>
       <div className="max-w-3xl">
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {sections.map((section) => (
             <section key={section.h}>
-              <h2 className="text-lg font-semibold">{section.h}</h2>
-              <p className="mt-1.5 text-ink-soft">{section.p}</p>
+              <h2 className="text-base font-semibold sm:text-lg">{section.h}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft sm:mt-1.5 sm:text-base">
+                {section.p}
+              </p>
             </section>
           ))}
         </div>

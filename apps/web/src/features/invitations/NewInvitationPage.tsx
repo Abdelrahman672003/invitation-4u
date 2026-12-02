@@ -1,11 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { localized } from '@invite/shared';
 import { PageContainer, PageHeader } from '@/components/layout/Layouts';
 import { Button } from '@/components/ui/Button';
 import { Alert, Badge } from '@/components/ui/Card';
-import { Field, Input } from '@/components/ui/Field';
+import { Spinner } from '@/components/ui/Spinner';
+import { Field } from '@/components/ui/Field';
 import { useCategories } from '@/features/categories/api';
 import { useTemplates } from '@/features/templates/api';
 import { TemplateThumb } from '@/features/templates/TemplateThumb';
@@ -20,9 +21,7 @@ export function NewInvitationPage() {
   const [params] = useSearchParams();
   const [category, setCategory] = useState<string | undefined>();
   const [selected, setSelected] = useState<string | undefined>(params.get('template') ?? undefined);
-  const [title, setTitle] = useState('');
   const [subtype, setSubtype] = useState('');
-  const [titleError, setTitleError] = useState<string>();
   const categories = useCategories();
   const templates = useTemplates(category);
   const create = useCreateInvitation();
@@ -31,13 +30,37 @@ export function NewInvitationPage() {
   const subtypes =
     categories.data?.find((item) => item.slug === chosen?.categorySlug)?.subtypes ?? [];
 
+  // Arriving with a design already chosen (from its preview page) skips the picker: the invitation is
+  // created at once and the editor opens.
+  const fromPreview = useRef(Boolean(params.get('template')));
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!fromPreview.current || autoStarted.current || !chosen) return;
+    autoStarted.current = true;
+    create.mutate(
+      { templateSlug: chosen.slug, title: localized(chosen, locale).slice(0, 120), locale },
+      {
+        onSuccess: (invitation) =>
+          navigate(`/invitations/${invitation.id}/edit`, { replace: true }),
+        // If it fails, the picker stays with the design selected and shows the error.
+        onError: () => {
+          fromPreview.current = false;
+        },
+      },
+    );
+  }, [chosen, create, locale, navigate]);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!chosen) return;
-    if (!title.trim()) return setTitleError('validation.required');
-    setTitleError(undefined);
+    // No name to type first: the design's name is the starting title, and it is editable in the editor.
     create.mutate(
-      { templateSlug: chosen.slug, title: title.trim(), subtypeSlug: subtype || undefined, locale },
+      {
+        templateSlug: chosen.slug,
+        title: localized(chosen, locale).slice(0, 120),
+        subtypeSlug: subtype || undefined,
+        locale,
+      },
       { onSuccess: (invitation) => navigate(`/invitations/${invitation.id}/edit`) },
     );
   };
@@ -50,8 +73,16 @@ export function NewInvitationPage() {
         : 'border-line-strong bg-surface text-ink-soft hover:bg-sunken',
     );
 
+  if (fromPreview.current && (templates.isPending || chosen || create.isPending)) {
+    return (
+      <PageContainer compact>
+        <Spinner />
+      </PageContainer>
+    );
+  }
+
   return (
-    <PageContainer>
+    <PageContainer compact>
       <PageHeader title={t('newInvitation.title')} subtitle={t('newInvitation.subtitle')} />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('templates.filter')}>
@@ -76,7 +107,7 @@ export function NewInvitationPage() {
         ))}
       </div>
 
-      <ul className="mt-6 grid gap-5 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
         {templates.data?.map((template) => (
           <li key={template.id}>
             <button
@@ -102,27 +133,22 @@ export function NewInvitationPage() {
 
       <form
         onSubmit={submit}
-        className="sticky bottom-8 mt-8 rounded-card border border-line bg-surface p-5 shadow-lift z-1000"
+        className={cn(
+          'sticky bottom-4 mt-8 rounded-card border border-line bg-surface p-5 shadow-lift z-1000 sm:bottom-8',
+          // On a phone the "pick a design" hint would only cover the designs.
+          !chosen && 'hidden sm:block',
+        )}
         noValidate
       >
         {!chosen ? (
           <p className="text-ink-soft">{t('newInvitation.pick')}</p>
         ) : (
-          <div className="grid items-end gap-4 md:grid-cols-[1fr_14rem_auto]">
-            <Field
-              label={t('newInvitation.name')}
-              hint={t('newInvitation.nameHint')}
-              error={titleError}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  value={title}
-                  maxLength={120}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              )}
-            </Field>
+          <div
+            className={cn(
+              'grid items-end gap-4',
+              subtypes.length > 0 ? 'md:grid-cols-[14rem_auto] md:justify-end' : 'md:grid-cols-1',
+            )}
+          >
             {subtypes.length > 0 ? (
               <Field label={t('newInvitation.subtype')}>
                 {(p) => (
@@ -141,9 +167,7 @@ export function NewInvitationPage() {
                   </select>
                 )}
               </Field>
-            ) : (
-              <div />
-            )}
+            ) : null}
             <Button type="submit" loading={create.isPending}>
               {t('newInvitation.create')}
             </Button>

@@ -1,16 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import i18n from 'i18next';
-import {
-  ArrowLeft,
-  Copy,
-  Crown,
-  Pencil,
-  Plus,
-  Printer,
-  Share2,
-  Trash2,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, Copy, Crown, Pencil, Plus, Printer, Share2, Trash2, Users } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +15,7 @@ import { PageContainer } from '@/components/layout/Layouts';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { Alert, Badge, Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
 import { Field, Input } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/Spinner';
 import { usePackages } from '@/features/packages/api';
@@ -96,7 +87,7 @@ function Manage({ invitation }: { invitation: InvitationDto }) {
     : null;
 
   return (
-    <PageContainer>
+    <PageContainer compact>
       <Link
         to="/dashboard"
         className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-ink"
@@ -104,35 +95,47 @@ function Manage({ invitation }: { invitation: InvitationDto }) {
         <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
         {t('editor.backToDashboard')}
       </Link>
-      <div className="mb-8 mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold">{invitation.title}</h1>
+      <div className="mb-4 mt-2 flex items-start justify-between gap-3 sm:mb-8 sm:mt-4 sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+          <h1 className="text-xl font-semibold sm:text-3xl">{invitation.title}</h1>
           <Badge tone={invitation.expired ? 'warning' : published ? 'success' : 'neutral'}>
             {t(invitation.expired ? 'free.expiredBadge' : `status.${invitation.status}`)}
           </Badge>
           {onFreePlan && !invitation.expired && <Badge tone="info">{t('free.badge')}</Badge>}
         </div>
         {!archived && (
-          <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink to={`/invitations/${invitation.id}/edit`} variant="secondary">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ButtonLink
+              to={`/invitations/${invitation.id}/edit`}
+              variant="secondary"
+              size="sm"
+              aria-label={t('dashboard.edit')}
+              className="max-sm:size-9 max-sm:px-0"
+            >
               <Pencil className="size-4" aria-hidden />
-              {t('dashboard.edit')}
+              <span className="max-sm:sr-only">{t('dashboard.edit')}</span>
             </ButtonLink>
             {published ? (
               <Button
                 variant="secondary"
+                size="sm"
                 loading={unpublish.isPending}
                 onClick={() => unpublish.mutate(invitation.id)}
               >
                 {t('manage.unpublish')}
               </Button>
             ) : invitation.paid ? (
-              <Button loading={publish.isPending} onClick={() => publish.mutate(invitation.id)}>
+              <Button
+                size="sm"
+                loading={publish.isPending}
+                onClick={() => publish.mutate(invitation.id)}
+              >
                 {t('editor.publish')}
               </Button>
             ) : null}
             <DeleteInvitationButton
               invitation={invitation}
+              compact
               onDeleted={() => navigate('/dashboard', { replace: true })}
             />
           </div>
@@ -217,7 +220,8 @@ function PublishPanel({
         baseRevision: invitation.revision,
         content: {
           ...invitation.content,
-          design: { ...invitation.content.design, studio: undefined, colors: undefined },        },
+          design: { ...invitation.content.design, studio: undefined, colors: undefined },
+        },
       }),
     onSuccess: (saved) => {
       client.setQueryData(['invitation', invitation.id], saved);
@@ -237,12 +241,12 @@ function PublishPanel({
   const error = checkout.error instanceof ApiError ? checkout.error : null;
 
   return (
-    <Card className="mb-10 space-y-4 p-6">
+    <Card className="mb-6 space-y-3 p-4 sm:mb-10 sm:space-y-4 sm:p-6">
       <div>
-        <h2 className="text-xl font-semibold">
+        <h2 className="text-lg font-semibold sm:text-xl">
           {t(upgrade ? 'free.upgradeTitle' : 'manage.payTitle')}
         </h2>
-        <p className="mt-1 text-sm text-ink-soft">
+        <p className="mt-0.5 text-xs text-ink-soft sm:mt-1 sm:text-sm">
           {t(upgrade ? 'free.upgradeBody' : 'manage.payBody')}
         </p>
       </div>
@@ -250,18 +254,18 @@ function PublishPanel({
         <Alert tone="warning">{t('manage.lastFailed')}</Alert>
       )}
       {needsPremium && (
-        <div className="rounded-card border-2 border-gold-400 bg-gradient-to-b from-gold-50 to-surface p-5">
-          <h3 className="flex items-center gap-2 font-semibold">
-            <Crown className="size-5 text-gold-600" aria-hidden />
+        <div className="rounded-xl border border-gold-400 bg-gold-50 p-3">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+            <Crown className="size-4 text-gold-600" aria-hidden />
             {t('manage.premium.title')}
           </h3>
-          <p className="mt-1 text-sm text-ink-soft">{t('manage.premium.body')}</p>
-          <ul className="mt-3 list-inside list-disc text-sm">
+          <p className="mt-0.5 line-clamp-2 text-xs text-ink-soft">{t('manage.premium.body')}</p>
+          <ul className="mt-1.5 list-inside list-disc text-xs">
             {premiumItems.map((item) => (
               <li key={item}>{t(`manage.premium.items.${item}`)}</li>
             ))}
           </ul>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-2 flex flex-wrap gap-2">
             {removable.length > 0 && (
               <Button
                 size="sm"
@@ -271,11 +275,6 @@ function PublishPanel({
               >
                 {t('manage.premium.remove')}
               </Button>
-            )}
-            {invitation.template.isPremium && (
-              <ButtonLink size="sm" variant="secondary" to={`/invitations/${invitation.id}/edit`}>
-                {t('manage.premium.changeTemplate')}
-              </ButtonLink>
             )}
           </div>
         </div>
@@ -317,55 +316,65 @@ function PublishPanel({
       {(checkout.isPending || checkout.isSuccess) && (
         <Alert tone="info" title={t('manage.redirecting')} />
       )}
-      <div className="grid gap-4 md:grid-cols-3">
-        {freeAvailable && (
-          <div className="flex flex-col gap-3 rounded-card border border-dashed border-line-strong p-5">
-            <h3 className="font-semibold">{t('free.name')}</h3>
-            <p className="text-2xl font-semibold">{t('free.price')}</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {packages.data
+          // A premium design is sold only with the premium package, a basic one only with the basic
+          // package. An upgrade of an already paid invitation sees every package.
+          ?.filter((pkg) => upgrade || pkg.premiumTemplates === premiumItems.length > 0)
+          .map((pkg) => (
+            <div
+              key={pkg.id}
+              className="flex flex-col gap-2 rounded-card border border-line p-4 sm:gap-3 sm:p-5"
+            >
+              <h3 className="font-semibold">{localized(pkg, locale)}</h3>
+              <p className="text-xl font-semibold sm:text-2xl">
+                {formatMoney(pkg.priceMinor, pkg.currency, locale)}
+              </p>
+              <p className="text-sm text-ink-soft">
+                {pkg.maxGuests
+                  ? t('marketing.pricing.upToGuests', { count: pkg.maxGuests }) + ' · '
+                  : ''}
+                {t(
+                  pkg.premiumTemplates
+                    ? 'marketing.pricing.premiumYes'
+                    : 'marketing.pricing.premiumNo',
+                )}
+              </p>
+              <Button
+                variant={pkg.premiumTemplates ? 'gold' : 'primary'}
+                loading={checkout.isPending && checkout.variables === pkg.code}
+                disabled={
+                  checkout.isPending ||
+                  publishFree.isPending ||
+                  (needsPremium && !pkg.premiumTemplates)
+                }
+                onClick={() => checkout.mutate(pkg.code)}
+              >
+                {t(upgrade ? 'free.upgrade' : 'manage.payAndPublish')}
+              </Button>
+            </div>
+          ))}
+      </div>
+      {freeAvailable && (
+        <div className="flex flex-col gap-3 rounded-card border border-dashed border-line-strong p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold">
+              {t('free.name')} · {t('free.price')}
+            </p>
             <p className="text-sm text-ink-soft">
               {t('free.features', { hours: FREE_PLAN.durationHours, guests: FREE_PLAN.maxGuests })}
             </p>
-            <Button
-              variant="secondary"
-              loading={publishFree.isPending}
-              disabled={checkout.isPending}
-              onClick={() => publishFree.mutate(invitation.id)}
-            >
-              {t('free.publish')}
-            </Button>
           </div>
-        )}
-        {packages.data?.map((pkg) => (
-          <div key={pkg.id} className="flex flex-col gap-3 rounded-card border border-line p-5">
-            <h3 className="font-semibold">{localized(pkg, locale)}</h3>
-            <p className="text-2xl font-semibold">
-              {formatMoney(pkg.priceMinor, pkg.currency, locale)}
-            </p>
-            <p className="text-sm text-ink-soft">
-              {pkg.maxGuests
-                ? t('marketing.pricing.upToGuests', { count: pkg.maxGuests }) + ' · '
-                : ''}
-              {t(
-                pkg.premiumTemplates
-                  ? 'marketing.pricing.premiumYes'
-                  : 'marketing.pricing.premiumNo',
-              )}
-            </p>
-            <Button
-              variant={pkg.premiumTemplates ? 'gold' : 'primary'}
-              loading={checkout.isPending && checkout.variables === pkg.code}
-              disabled={
-                checkout.isPending ||
-                publishFree.isPending ||
-                (needsPremium && !pkg.premiumTemplates)
-              }
-              onClick={() => checkout.mutate(pkg.code)}
-            >
-              {t(upgrade ? 'free.upgrade' : 'manage.payAndPublish')}
-            </Button>
-          </div>
-        ))}
-      </div>
+          <Button
+            variant="secondary"
+            loading={publishFree.isPending}
+            disabled={checkout.isPending}
+            onClick={() => publishFree.mutate(invitation.id)}
+          >
+            {t('free.publish')}
+          </Button>
+        </div>
+      )}
       <p className="text-xs text-ink-soft">{t('manage.redirectNote')}</p>
     </Card>
   );
@@ -508,9 +517,9 @@ function SharePanel({ invitation }: { invitation: InvitationDto }) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <Card className="p-4">
-      <p className="text-2xl font-semibold">{value}</p>
-      <p className="text-sm text-ink-soft">{label}</p>
+    <Card className="p-3 sm:p-4">
+      <p className="text-xl font-semibold sm:text-2xl">{value}</p>
+      <p className="text-xs text-ink-soft sm:text-sm">{label}</p>
     </Card>
   );
 }
@@ -525,7 +534,7 @@ function GuestsSection({ invitationId }: { invitationId: string }) {
   const summary = guests.data?.summary;
 
   return (
-    <section className="mb-12" aria-labelledby="guests-heading">
+    <section className="mb-10 sm:mb-12" aria-labelledby="guests-heading">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id="guests-heading" className="flex items-center gap-2 text-xl font-semibold">
           <Users className="size-5" aria-hidden />
@@ -538,7 +547,7 @@ function GuestsSection({ invitationId }: { invitationId: string }) {
       </div>
 
       {summary && (
-        <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="mb-4 grid grid-cols-3 gap-2 sm:mb-5 sm:grid-cols-5 sm:gap-3">
           <Stat label={t('guests.total')} value={summary.total} />
           <Stat label={t('guests.accepted')} value={summary.accepted} />
           <Stat label={t('guests.declined')} value={summary.declined} />
@@ -547,29 +556,36 @@ function GuestsSection({ invitationId }: { invitationId: string }) {
         </div>
       )}
 
-      {editing && (
-        <GuestForm
-          key={editing === 'new' ? 'new' : editing.id}
-          guest={editing === 'new' ? null : editing}
-          groups={guests.data?.groups ?? []}
-          saving={add.isPending || update.isPending}
-          error={add.error ?? update.error}
-          onCancel={() => setEditing(null)}
-          onSubmit={(input) => {
-            const done = { onSuccess: () => setEditing(null) };
-            if (editing === 'new') add.mutate(input, done);
-            else update.mutate({ id: editing.id, input }, done);
-          }}
-        />
-      )}
+      <Modal
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={t(editing === 'new' ? 'guests.add' : 'guests.edit')}
+        className="max-w-lg"
+      >
+        {editing && (
+          <GuestForm
+            key={editing === 'new' ? 'new' : editing.id}
+            guest={editing === 'new' ? null : editing}
+            groups={guests.data?.groups ?? []}
+            saving={add.isPending || update.isPending}
+            error={add.error ?? update.error}
+            onCancel={() => setEditing(null)}
+            onSubmit={(input) => {
+              const done = { onSuccess: () => setEditing(null) };
+              if (editing === 'new') add.mutate(input, done);
+              else update.mutate({ id: editing.id, input }, done);
+            }}
+          />
+        )}
+      </Modal>
 
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Input
           aria-label={t('guests.search')}
           placeholder={t('guests.search')}
           value={filters.q}
           onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-          className="h-11 max-w-xs"
+          className="col-span-2 h-11 sm:max-w-xs"
         />
         <select
           aria-label={t('guests.filterStatus')}
@@ -608,7 +624,7 @@ function GuestsSection({ invitationId }: { invitationId: string }) {
         </p>
       )}
       {guests.data && guests.data.data.length > 0 && (
-        <div className="overflow-x-auto rounded-card border border-line bg-surface">
+        <div className="hidden overflow-x-auto rounded-card border border-line bg-surface sm:block">
           <table className="w-full text-start text-sm">
             <thead className="bg-sunken text-ink-soft">
               <tr>
@@ -675,6 +691,63 @@ function GuestsSection({ invitationId }: { invitationId: string }) {
           </table>
         </div>
       )}
+      {guests.data && guests.data.data.length > 0 && (
+        <ul className="space-y-2 sm:hidden">
+          {guests.data.data.map((guest) => (
+            <li key={guest.id} className="rounded-card border border-line bg-surface p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {guest.name}
+                    {guest.fromInvite && (
+                      <span className="ms-2 rounded-full bg-gold-50 px-2 py-0.5 text-xs font-normal text-gold-700">
+                        {t('guests.fromInvite')}
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-soft">
+                    {guest.groupName && <span>{guest.groupName}</span>}
+                    {guest.phone && (
+                      <span dir="ltr" className="inline-block">
+                        {guest.phone}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <Badge tone={statusTone[guest.status]}>
+                  {t(`guests.status.${guest.status}`)}
+                  {guest.status === 'ACCEPTED' ? ` · ${guest.attendeesCount}` : ''}
+                </Badge>
+              </div>
+              {!guest.fromInvite && (
+                <div className="mt-2 flex justify-end gap-1 border-t border-line pt-2">
+                  <button
+                    type="button"
+                    className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken"
+                    aria-label={`${t('guests.edit')} ${guest.name}`}
+                    onClick={() => setEditing(guest)}
+                  >
+                    <Pencil className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-danger-50 hover:text-danger-600"
+                    aria-label={`${t('guests.delete')} ${guest.name}`}
+                    onClick={async () =>
+                      (await confirm({
+                        message: t('guests.deleteConfirm', { name: guest.name }),
+                        tone: 'danger',
+                      })) && remove.mutate(guest.id)
+                    }
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -721,11 +794,7 @@ function GuestForm({
   };
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="mb-5 grid gap-4 rounded-card border border-line bg-surface p-5 shadow-soft sm:grid-cols-2"
-    >
+    <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
       <Field label={t('guests.name')} error={nameError ?? fields?.name}>
         {(p) => (
           <Input {...p} value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />

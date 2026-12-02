@@ -61,8 +61,9 @@ describe('payment history', () => {
       return { status: 200, body: { data: [payment('SUCCEEDED')] } };
     });
     renderRoutes(routes, '/payments');
-    expect(await screen.findByText('Wedding')).toBeInTheDocument();
-    expect(screen.getByText(/299/)).toBeInTheDocument();
+    // The list is rendered twice: a table for wide screens and cards for phones.
+    expect((await screen.findAllByText('Wedding')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/299/).length).toBeGreaterThan(0);
   });
 });
 

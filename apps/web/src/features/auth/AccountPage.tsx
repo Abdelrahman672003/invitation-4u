@@ -33,13 +33,13 @@ function Stat({
   hint?: string;
 }) {
   return (
-    <Card className="flex items-start gap-4 p-5">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+    <Card className="flex items-start gap-2 p-3 sm:gap-4 sm:p-5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 sm:size-11 sm:rounded-2xl">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-sm text-muted">{label}</p>
-        <p className="font-display text-2xl font-semibold text-brand-800">{value}</p>
+        <p className="text-xs text-muted sm:text-sm">{label}</p>
+        <p className="font-display text-lg font-semibold text-brand-800 sm:text-2xl">{value}</p>
         {hint && <p className="text-xs text-ink-soft">{hint}</p>}
       </div>
     </Card>
@@ -95,30 +95,35 @@ export function AccountPage() {
   const number = (value: number) => formatNumber(value, locale);
 
   return (
-    <PageContainer>
+    <PageContainer compact>
       <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
 
-      <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
-        <aside className="space-y-4">
-          <Card className="p-6 text-center">
-            <span className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 font-display text-3xl font-semibold uppercase text-white shadow-lift">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[20rem_1fr]">
+        <aside className="space-y-3 sm:space-y-4">
+          <Card className="flex items-center gap-3 p-4 sm:block sm:p-6 sm:text-center">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 font-display text-2xl font-semibold uppercase text-white shadow-lift sm:mx-auto sm:size-20 sm:text-3xl">
               {initial}
             </span>
-            <h2 className="mt-4 text-xl font-semibold">{user.name}</h2>
-            <p dir="ltr" className="mt-1 truncate text-sm text-ink-soft">
-              {user.email}
-            </p>
-            <div className="mt-3 flex justify-center gap-2">
-              <Badge tone={user.role === 'ADMIN' ? 'brand' : 'neutral'}>
-                {t(`admin.roles.${user.role}`)}
-              </Badge>
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-base font-semibold sm:mt-4 sm:text-xl">{user.name}</h2>
+              <p
+                dir="ltr"
+                className="mt-0.5 truncate text-start text-xs text-ink-soft sm:mt-1 sm:text-center sm:text-sm"
+              >
+                {user.email}
+              </p>
+              <div className="mt-1.5 flex gap-2 sm:mt-3 sm:justify-center">
+                <Badge tone={user.role === 'ADMIN' ? 'brand' : 'neutral'}>
+                  {t(`admin.roles.${user.role}`)}
+                </Badge>
+              </div>
+              <p className="mt-1.5 text-xs text-muted sm:mt-4 sm:text-center">
+                {t('profile.memberSince', { date: formatDate(user.createdAt, user.locale) })}
+              </p>
             </div>
-            <p className="mt-4 text-xs text-muted">
-              {t('profile.memberSince', { date: formatDate(user.createdAt, user.locale) })}
-            </p>
           </Card>
 
-          <Card className="space-y-2 p-4">
+          <Card className="grid grid-cols-2 gap-2 p-3 sm:block sm:space-y-2 sm:p-4">
             <ButtonLink to="/dashboard" variant="secondary" block>
               <CalendarHeart className="size-4" aria-hidden />
               {t('profile.goInvitations')}
@@ -127,15 +132,15 @@ export function AccountPage() {
               <CreditCard className="size-4" aria-hidden />
               {t('profile.goPayments')}
             </ButtonLink>
-            <ButtonLink to="/templates" block>
+            <ButtonLink to="/templates" block className="col-span-2">
               <Plus className="size-4" aria-hidden />
               {t('profile.newInvitation')}
             </ButtonLink>
           </Card>
         </aside>
 
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3">
             <Stat
               icon={<CalendarHeart className="size-5" aria-hidden />}
               label={t('profile.stats.invitations')}
@@ -171,7 +176,7 @@ export function AccountPage() {
           </div>
 
           {recent.length > 0 && (
-            <Card className="p-5">
+            <Card className="p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-lg font-semibold">{t('profile.recent')}</h2>
                 <Link to="/dashboard" className="text-sm text-brand-700 hover:underline">
@@ -197,12 +202,12 @@ export function AccountPage() {
             </Card>
           )}
 
-          <Card className="p-6 sm:p-8">
-            <h2 className="mb-5 text-lg font-semibold">{t('profile.details')}</h2>
-            <form onSubmit={onSubmit} noValidate className="space-y-5">
+          <Card className="p-4 sm:p-8">
+            <h2 className="mb-3 text-lg font-semibold sm:mb-5">{t('profile.details')}</h2>
+            <form onSubmit={onSubmit} noValidate className="space-y-4 sm:space-y-5">
               {formError && <Alert>{t(formError)}</Alert>}
               {update.isSuccess && !isDirty && <Alert tone="success">{t('profile.saved')}</Alert>}
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
                 <Field label={t('auth.fields.name')} error={errors.name?.message}>
                   {(props) => <Input autoComplete="name" {...props} {...register('name')} />}
                 </Field>
@@ -282,10 +287,10 @@ function ChangePasswordCard() {
   });
 
   return (
-    <Card className="p-6 sm:p-8">
+    <Card className="p-4 sm:p-8">
       <h2 className="text-lg font-semibold">{t('profile.password.title')}</h2>
-      <p className="mb-5 mt-1 text-sm text-ink-soft">{t('profile.password.hint')}</p>
-      <form onSubmit={onSubmit} noValidate className="space-y-5">
+      <p className="mb-3 mt-1 text-sm text-ink-soft sm:mb-5">{t('profile.password.hint')}</p>
+      <form onSubmit={onSubmit} noValidate className="space-y-4 sm:space-y-5">
         {formError && <Alert>{t(formError)}</Alert>}
         {change.isSuccess && <Alert tone="success">{t('profile.password.saved')}</Alert>}
         <Field label={t('profile.password.current')} error={errors.currentPassword?.message}>
@@ -297,7 +302,7 @@ function ChangePasswordCard() {
             />
           )}
         </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
           <Field label={t('profile.password.new')} error={errors.newPassword?.message}>
             {(props) => (
               <PasswordInput autoComplete="new-password" {...props} {...register('newPassword')} />

@@ -12,9 +12,12 @@ import { useDeleteInvitation } from './api';
 export function DeleteInvitationButton({
   invitation,
   onDeleted,
+  compact = false,
 }: {
   invitation: InvitationDto;
   onDeleted?: () => void;
+  /** On a phone show only the icon, to save room beside a title. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const remove = useDeleteInvitation();
@@ -33,7 +36,8 @@ export function DeleteInvitationButton({
     <Button
       variant="ghost"
       size="sm"
-      className="text-danger-600 hover:bg-danger-50 hover:text-danger-700"
+      aria-label={t('dashboard.delete')}
+      className={`text-danger-600 hover:bg-danger-50 hover:text-danger-700 ${compact ? 'max-sm:size-9 max-sm:px-0' : ''}`}
       loading={remove.isPending}
       onClick={async () => {
         if (
@@ -47,7 +51,7 @@ export function DeleteInvitationButton({
       }}
     >
       <Trash2 className="size-4" aria-hidden />
-      {t('dashboard.delete')}
+      <span className={compact ? 'max-sm:sr-only' : undefined}>{t('dashboard.delete')}</span>
     </Button>
   );
 }

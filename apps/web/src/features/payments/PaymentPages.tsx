@@ -172,7 +172,7 @@ export function PaymentsPage() {
   });
 
   return (
-    <PageContainer>
+    <PageContainer compact>
       <PageHeader title={t('pay.historyTitle')} subtitle={t('pay.historySubtitle')} />
       {payments.isError && <Alert>{t('errors.generic')}</Alert>}
       {payments.data?.length === 0 && (
@@ -181,7 +181,7 @@ export function PaymentsPage() {
         </p>
       )}
       {payments.data && payments.data.length > 0 && (
-        <div className="overflow-x-auto rounded-card border border-line bg-surface">
+        <div className="hidden overflow-x-auto rounded-card border border-line bg-surface sm:block">
           <table className="w-full text-start text-sm">
             <thead className="bg-sunken text-ink-soft">
               <tr>
@@ -216,6 +216,29 @@ export function PaymentsPage() {
             </tbody>
           </table>
         </div>
+      )}
+      {payments.data && payments.data.length > 0 && (
+        <ul className="space-y-2 sm:hidden">
+          {payments.data.map((payment) => (
+            <li key={payment.id} className="rounded-card border border-line bg-surface p-3">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 truncate font-medium">{payment.invitationTitle ?? '—'}</p>
+                <Badge tone={tone[payment.status]}>{t(`pay.status.${payment.status}`)}</Badge>
+              </div>
+              <p className="mt-1 text-xs text-ink-soft">
+                {localized(
+                  { nameAr: payment.packageNameAr, nameEn: payment.packageNameEn },
+                  locale,
+                )}
+                {' · '}
+                {formatDate(payment.createdAt, locale, { dateStyle: 'medium' })}
+              </p>
+              <p className="mt-1 text-base font-semibold">
+                {formatMoney(payment.amountMinor, payment.currency, locale)}
+              </p>
+            </li>
+          ))}
+        </ul>
       )}
     </PageContainer>
   );

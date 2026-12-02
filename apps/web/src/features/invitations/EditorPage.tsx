@@ -140,7 +140,8 @@ export function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () =
       ) : (
         <Check className="size-4 text-success-600" aria-hidden />
       )}
-      {t(saving ? 'common.saving' : 'common.saved')}
+      {/* On a phone only the icon shows, to keep the toolbar short; the text stays for screen readers. */}
+      <span className="max-sm:sr-only">{t(saving ? 'common.saving' : 'common.saved')}</span>
     </span>
   );
 }
@@ -156,12 +157,14 @@ function Panel({
   icon,
   title,
   summary,
+  warning,
   children,
 }: {
   id: string;
   icon: ReactNode;
   title: string;
   summary?: string;
+  warning?: string;
   children: ReactNode;
 }) {
   const accordion = useContext(EditorAccordion);
@@ -187,6 +190,7 @@ function Panel({
       icon={icon}
       title={title}
       summary={summary}
+      warning={warning}
       open={isOpen}
       onToggle={() => accordion.toggle(id)}
     >
@@ -245,6 +249,21 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
       setTab('edit');
       setOpenPanel(panel);
     }
+  };
+  /** Opens the details section and puts the cursor in (or opens the picker of) one required field. */
+  const focusField = (key: string) => {
+    setTab('edit');
+    setOpenPanel('details');
+    setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(
+        `[data-editor-field="${key}"] input, [data-editor-field="${key}"] button`,
+      );
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // A text box takes the cursor; a date picker is a button that opens on a click.
+      if (target instanceof HTMLInputElement) target.focus();
+      else target.click();
+    }, 350);
   };
   const closeGuide = () => {
     markGuideSeen(invitation.id);
@@ -390,6 +409,7 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
           icon={<FileText className="size-5" />}
           title={t('editor.sections.details')}
           summary={c.headline || undefined}
+          warning={Object.keys(missing).length > 0 ? t('editor.readiness') : undefined}
         >
           <div className="space-y-1.5">
             <p className="text-sm font-medium text-ink-soft">{t('editor.fields.language')}</p>
@@ -431,17 +451,19 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               />
             )}
           </Field>
-          <Field label={t('editor.fields.headline')} error={fieldError('content.headline')}>
-            {(p) => (
-              <Input
-                {...p}
-                value={c.headline}
-                placeholder={t('editor.placeholders.headline')}
-                maxLength={80}
-                onChange={(e) => updateContent({ headline: e.target.value })}
-              />
-            )}
-          </Field>
+          <div data-editor-field="headline">
+            <Field label={t('editor.fields.headline')} error={fieldError('content.headline')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={c.headline}
+                  placeholder={t('editor.placeholders.headline')}
+                  maxLength={80}
+                  onChange={(e) => updateContent({ headline: e.target.value })}
+                />
+              )}
+            </Field>
+          </div>
           <Field label={t('editor.fields.occasionLine')}>
             {(p) => (
               <Input
@@ -454,17 +476,19 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
             )}
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t('editor.fields.date')} error={fieldError('eventDate')}>
-              {(p) => (
-                <DateInput
-                  id={p.id}
-                  aria-describedby={p['aria-describedby']}
-                  invalid={p.invalid}
-                  value={draft.eventDate ?? ''}
-                  onChange={(value) => update({ eventDate: value || null })}
-                />
-              )}
-            </Field>
+            <div data-editor-field="eventDate">
+              <Field label={t('editor.fields.date')} error={fieldError('eventDate')}>
+                {(p) => (
+                  <DateInput
+                    id={p.id}
+                    aria-describedby={p['aria-describedby']}
+                    invalid={p.invalid}
+                    value={draft.eventDate ?? ''}
+                    onChange={(value) => update({ eventDate: value || null })}
+                  />
+                )}
+              </Field>
+            </div>
             <Field label={t('editor.fields.time')} error={fieldError('content.time')}>
               {(p) => (
                 <TimeInput
@@ -477,17 +501,19 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               )}
             </Field>
           </div>
-          <Field label={t('editor.fields.venueName')}>
-            {(p) => (
-              <Input
-                {...p}
-                value={c.venueName}
-                placeholder={t('editor.placeholders.venueName')}
-                maxLength={120}
-                onChange={(e) => updateContent({ venueName: e.target.value })}
-              />
-            )}
-          </Field>
+          <div data-editor-field="venueName">
+            <Field label={t('editor.fields.venueName')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={c.venueName}
+                  placeholder={t('editor.placeholders.venueName')}
+                  maxLength={120}
+                  onChange={(e) => updateContent({ venueName: e.target.value })}
+                />
+              )}
+            </Field>
+          </div>
           <Field label={t('editor.fields.venueAddress')}>
             {(p) => (
               <Input
@@ -777,7 +803,7 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2.5 sm:px-6">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-1.5 sm:gap-3 sm:px-6 sm:py-2.5">
         <Link
           to="/dashboard"
           className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken"
@@ -790,9 +816,11 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
           value={draft.title}
           maxLength={120}
           onChange={(e) => update({ title: e.target.value })}
-          className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-semibold hover:border-line focus:border-brand-500 focus:outline-none sm:max-w-sm sm:basis-0"
+          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-base font-semibold hover:border-line focus:border-brand-500 focus:outline-none sm:max-w-sm sm:basis-0 sm:text-lg"
         />
-        <Badge tone="neutral">{t('status.DRAFT')}</Badge>
+        <Badge tone="neutral" className="max-sm:hidden">
+          {t('status.DRAFT')}
+        </Badge>
         <SaveStatus state={state} onRetry={retry} />
         <div className="ms-auto hidden items-center gap-1 md:flex">
           {deviceButton('mobile', <Smartphone className="size-4" />, t('editor.mobilePreview'))}
@@ -801,7 +829,10 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
         <ButtonLink
           to={`/invitations/${invitation.id}/manage`}
           size="sm"
-          className={cn('ms-auto md:ms-2', publishStep && 'animate-pulse ring-4 ring-brand-300')}
+          className={cn(
+            'ms-auto hidden md:ms-2 md:inline-flex',
+            publishStep && 'animate-pulse ring-4 ring-brand-300',
+          )}
         >
           {t('editorRsvp.manage')}
         </ButtonLink>
@@ -810,9 +841,10 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
           onClick={() => goToGuideStep(0)}
           aria-label={t('editor.guide.restart')}
           title={t('editor.guide.restart')}
-          className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-sm font-medium text-brand-700 hover:bg-brand-100 md:size-9 md:justify-center md:bg-transparent md:p-0 md:text-ink-soft md:hover:bg-sunken"
         >
           <CircleHelp className="size-5" aria-hidden />
+          <span className="md:sr-only">{t('editor.guide.restart')}</span>
         </button>
         {guideStep !== null && (
           <EditorGuide
@@ -820,13 +852,15 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
             manageHref={`/invitations/${invitation.id}/manage`}
             missing={Object.keys(missing)}
             onStep={goToGuideStep}
+            onFocusField={focusField}
             onClose={closeGuide}
+            sidebarWidth={sidebarWidth.width}
           />
         )}
       </div>
 
       <div
-        className="flex gap-1 border-b border-line bg-surface px-4 py-2 md:hidden"
+        className="flex items-center gap-1 border-b border-line bg-surface px-3 py-1.5 md:hidden"
         role="tablist"
       >
         {(['edit', 'preview'] as const).map((value) => (
@@ -837,7 +871,7 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
             aria-selected={tab === value}
             onClick={() => setTab(value)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-full py-2 text-sm font-medium',
+              'flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-medium',
               tab === value ? 'bg-brand-50 text-brand-700' : 'text-ink-soft',
             )}
           >
@@ -845,6 +879,13 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
             {t(`editor.tabs.${value}`)}
           </button>
         ))}
+        <ButtonLink
+          to={`/invitations/${invitation.id}/manage`}
+          size="sm"
+          className={cn('ms-1 shrink-0', publishStep && 'animate-pulse ring-4 ring-brand-300')}
+        >
+          {t('editorRsvp.manage')}
+        </ButtonLink>
       </div>
 
       <div
@@ -902,7 +943,11 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
       <button
         type="button"
         onClick={() => setTab((current) => (current === 'edit' ? 'preview' : 'edit'))}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] start-1/2 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-brand-700 px-6 font-medium text-white shadow-lift md:hidden ltr:-translate-x-1/2 rtl:translate-x-1/2"
+        className={cn(
+          'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] start-1/2 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-brand-700 px-6 font-medium text-white shadow-lift md:hidden ltr:-translate-x-1/2 rtl:translate-x-1/2',
+          // The guide card takes this spot on a phone; the tabs above switch views meanwhile.
+          guideStep !== null && '!hidden',
+        )}
       >
         {tab === 'edit' ? (
           <Eye className="size-5" aria-hidden />

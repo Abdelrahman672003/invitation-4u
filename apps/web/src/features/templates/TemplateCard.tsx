@@ -17,7 +17,7 @@ export function TemplateStage({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-brand-700 via-brand-900 to-[#240610] ring-1 ring-gold-400/40',
+        'relative overflow-hidden rounded-2xl bg-gradient-to-b sm:rounded-[1.75rem] from-brand-700 via-brand-900 to-[#240610] ring-1 ring-gold-400/40',
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function TemplateStage({
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-2 rounded-[1.35rem] border border-gold-400/30"
+        className="pointer-events-none absolute inset-1.5 rounded-xl border border-gold-400/30 sm:inset-2 sm:rounded-[1.35rem]"
         aria-hidden
       />
       {children}
@@ -48,11 +48,14 @@ export function TemplateCard({
   return (
     <Link
       to={`/templates/${template.slug}`}
-      className={cn('group block rounded-[1.75rem] focus-visible:outline-offset-4', className)}
+      className={cn(
+        'group block rounded-2xl focus-visible:outline-offset-4 sm:rounded-[1.75rem]',
+        className,
+      )}
     >
-      <TemplateStage className="p-6 pb-7 shadow-lift transition-all duration-500 group-hover:-translate-y-2 group-hover:ring-gold-300 group-hover:shadow-[0_32px_60px_-24px_rgb(61_10_22/0.7)]">
+      <TemplateStage className="p-3 pb-4 shadow-lift sm:p-6 sm:pb-7 transition-all duration-500 group-hover:-translate-y-2 group-hover:ring-gold-300 group-hover:shadow-[0_32px_60px_-24px_rgb(61_10_22/0.7)]">
         {template.isPremium && (
-          <span className="absolute end-4 top-4 z-20 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-200 via-gold-300 to-gold-500 px-3 py-1 text-xs font-semibold text-brand-900 shadow-soft">
+          <span className="absolute end-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-200 via-gold-300 to-gold-500 px-2 py-0.5 text-[10px] font-semibold sm:end-4 sm:top-4 sm:px-3 sm:py-1 sm:text-xs text-brand-900 shadow-soft">
             <Crown className="size-3.5" aria-hidden />
             {t('templates.premium')}
           </span>
@@ -75,7 +78,7 @@ export function TemplateCard({
           {t('templates.view')}
         </span>
       </TemplateStage>
-      <p className="mt-4 text-center font-display text-lg font-semibold text-ink">
+      <p className="mt-2 text-center font-display text-sm font-semibold text-ink sm:mt-4 sm:text-lg">
         {localized(template, locale)}
       </p>
     </Link>

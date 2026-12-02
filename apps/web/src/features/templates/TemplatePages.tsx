@@ -31,18 +31,20 @@ export function TemplateGalleryPage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-brand-900 via-brand-800 to-brand-900 px-4 pb-14 pt-14 text-center sm:px-6">
+      <section className="relative isolate overflow-hidden bg-gradient-to-b from-brand-900 via-brand-800 to-brand-900 px-4 pb-8 pt-8 text-center sm:px-6 sm:pb-14 sm:pt-14">
         <DarkBackdrop />
         <div className="relative mx-auto max-w-3xl">
-          <p className="mt-12 mb-3 text-sm font-medium uppercase tracking-[0.2em] text-gold-300">
+          <p className="mb-2 mt-3 text-xs font-medium uppercase tracking-[0.2em] text-gold-300 sm:mb-3 sm:mt-12 sm:text-sm">
             {t('templates.eyebrow')}
           </p>
-          <h1 className="font-display text-4xl font-semibold text-white sm:text-5xl">
+          <h1 className="font-display text-3xl font-semibold text-white sm:text-5xl">
             {t('templates.title')}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-brand-100">{t('templates.subtitle')}</p>
+          <p className="mx-auto mt-2 max-w-xl text-base text-brand-100 sm:mt-4 sm:text-lg">
+            {t('templates.subtitle')}
+          </p>
           <div
-            className="mt-8 flex flex-wrap justify-center gap-2"
+            className="mt-5 flex flex-wrap justify-center gap-1.5 sm:mt-8 sm:gap-2"
             role="group"
             aria-label={t('templates.filter')}
           >
@@ -69,7 +71,7 @@ export function TemplateGalleryPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-14">
         {templates.isError && (
           <Alert className="mb-8" title={t('templates.error')}>
             <Button variant="secondary" size="sm" onClick={() => templates.refetch()}>
@@ -77,7 +79,7 @@ export function TemplateGalleryPage() {
             </Button>
           </Alert>
         )}
-        <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4">
           {templates.isPending &&
             Array.from({ length: 8 }, (_, index) => (
               <li key={index} className="aspect-[3/4] animate-pulse rounded-[1.75rem] bg-sunken" />
@@ -103,7 +105,7 @@ export function TemplatePreviewPage() {
   const sections = t('templates.includes', { returnObjects: true }) as string[];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10">
       <Link
         to="/templates"
         className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-ink"
@@ -123,8 +125,8 @@ export function TemplatePreviewPage() {
         </Alert>
       )}
       {template.data && (
-        <div className="mt-6 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <TemplateStage className="px-4 py-12 sm:px-10">
+        <div className="mt-4 grid items-center gap-5 sm:mt-6 sm:gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <TemplateStage className="px-4 py-6 sm:px-10 sm:py-12">
             <div className="relative mx-auto flex max-w-lg items-center justify-center">
               <div className="absolute -start-2 top-10 hidden w-44 -rotate-6 sm:block" aria-hidden>
                 <TemplateThumb
@@ -142,7 +144,7 @@ export function TemplatePreviewPage() {
           </TemplateStage>
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-3xl font-semibold sm:text-4xl">
+              <h1 className="font-display text-2xl font-semibold sm:text-4xl">
                 {localized(template.data, locale)}
               </h1>
               {template.data.isPremium && (
@@ -152,11 +154,11 @@ export function TemplatePreviewPage() {
                 </Badge>
               )}
             </div>
-            <div className="mt-4 h-px w-20 bg-gold-500" aria-hidden />
-            <p className="mt-5 text-lg text-ink-soft">
+            <div className="mt-3 h-px w-20 bg-gold-500 sm:mt-4" aria-hidden />
+            <p className="mt-3 text-base text-ink-soft sm:mt-5 sm:text-lg">
               {locale === 'ar' ? template.data.descriptionAr : template.data.descriptionEn}
             </p>
-            <ul className="mt-6 grid gap-2 text-ink-soft sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-ink-soft sm:mt-6 sm:gap-2 sm:text-base">
               {sections.map((line) => (
                 <li key={line} className="inline-flex items-center gap-2">
                   <Check className="size-4 shrink-0 text-gold-600" aria-hidden />
@@ -164,7 +166,7 @@ export function TemplatePreviewPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
               <ButtonLink
                 to={user ? `/invitations/new?template=${template.data.slug}` : '/register'}
                 size="lg"
