@@ -187,6 +187,7 @@
     }
   },
   "admin": {
+    "preview": "Preview",
     "title": "Overview",
     "subtitle": "Key platform metrics.",
     "customers": "Customers",

@@ -518,6 +518,8 @@ adminRouter.get('/templates', async (_req, res) => {
       sortOrder: row.sortOrder,
       invitations: row._count.invitations,
       custom: (row.designConfig as { theme?: string } | null)?.theme === 'custom',
+      // For the small preview in the table; null when the stored design is not valid.
+      design: templateDesignSchema.safeParse(row.designConfig).data ?? null,
     })),
   });
 });

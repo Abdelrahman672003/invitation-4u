@@ -17,9 +17,11 @@ import {
   PAYMENT_STATUSES,
   TEMPLATE_STATUSES,
   type PaymentDto,
+  type TemplateDesign,
 } from '@invite/shared';
 import { PageContainer, PageHeader } from '@/components/layout/Layouts';
 import { Button, buttonClasses } from '@/components/ui/Button';
+import { TemplateThumb } from '@/features/templates/TemplateThumb';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Card';
@@ -723,6 +725,7 @@ interface AdminTemplate {
   sortOrder: number;
   invitations: number;
   custom: boolean;
+  design: TemplateDesign | null;
 }
 
 interface RowDrag {
@@ -815,6 +818,28 @@ function TemplateRow({ item, drag }: { item: AdminTemplate; drag: RowDrag }) {
               <ChevronDown className="size-4" aria-hidden />
             </button>
           </div>
+        </div>
+      </Cell>
+      <Cell>
+        <div className="w-14">
+          {item.design ? (
+            <TemplateThumb
+              template={{
+                id: item.id,
+                slug: item.slug,
+                categorySlug: item.categorySlug,
+                nameEn: item.nameEn,
+                nameAr: item.nameAr,
+                descriptionEn: null,
+                descriptionAr: null,
+                isPremium: item.isPremium,
+                design: item.design,
+              }}
+              className="rounded-md shadow-soft"
+            />
+          ) : (
+            <div className="aspect-[3/4] rounded-md bg-sunken" aria-hidden />
+          )}
         </div>
       </Cell>
       <Cell>
@@ -940,6 +965,7 @@ function TemplateGroup({ items }: { items: AdminTemplate[] }) {
       <Table
         head={[
           t('admin.order'),
+          t('admin.preview'),
           t('guests.name'),
           t('admin.status'),
           t('templates.premium'),

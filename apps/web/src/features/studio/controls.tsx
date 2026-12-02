@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ImagePlus, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -160,8 +160,12 @@ export function Slider({
   step?: number;
   onChange: (value: number) => void;
 }) {
+  // While the number is being typed it is kept as text, so half-typed values ("", "1") are not forced
+  // into range under the cursor; it is clamped when the box loses focus.
+  const [draft, setDraft] = useState<string | null>(null);
+  const clamp = (n: number) => round(Math.min(max, Math.max(min, n)));
   return (
-    <label className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3 text-sm">
+    <label className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-3 text-sm">
       <span className="text-ink-soft">{label}</span>
       <input
         type="range"
@@ -172,9 +176,33 @@ export function Slider({
         onChange={(e) => onChange(round(Number(e.target.value)))}
         className="accent-brand-700"
       />
-      <span className="text-end tabular-nums" dir="ltr">
-        {value}
-      </span>
+      <input
+        type="number"
+        inputMode="decimal"
+        min={min}
+        max={max}
+        step={step}
+        dir="ltr"
+        value={draft ?? value}
+        aria-label={label}
+        onFocus={(e) => {
+          setDraft(String(value));
+          e.target.select();
+        }}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const n = Number(e.target.value);
+          if (e.target.value !== '' && Number.isFinite(n) && n >= min && n <= max)
+            onChange(round(n));
+        }}
+        onBlur={() => {
+          const n = Number(draft);
+          if (draft !== null && draft !== '' && Number.isFinite(n)) onChange(clamp(n));
+          setDraft(null);
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        className="h-8 w-full rounded-lg border border-line-strong bg-surface px-1 text-center text-sm tabular-nums"
+      />
     </label>
   );
 }
