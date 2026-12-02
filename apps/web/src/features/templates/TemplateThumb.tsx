@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { directionFor, type TemplateDto } from '@invite/shared';
 import { InvitationRenderer } from '@/components/invitation/InvitationRenderer';
-import samplePhoto from '@/assets/sample-photo.svg';
+import samplePhoto from '@/assets/sample-photo.webp';
 import { currentLocale } from '@/i18n';
 import { sampleContent } from './sampleContent';
 

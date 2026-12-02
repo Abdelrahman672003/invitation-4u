@@ -1288,6 +1288,7 @@
     "remove": "Delete"
   },
   "builder": {
+    "previewFull": "Preview the whole page",
     "newButton": "New from artwork",
     "design": "Design",
     "newTitle": "New artwork template",

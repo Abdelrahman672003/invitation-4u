@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import i18n from 'i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, Library, Trash2 } from 'lucide-react';
+import { Eye, FileText, Library, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CustomDesign, TemplateDesign } from '@invite/shared';
 import { PageContainer } from '@/components/layout/Layouts';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
+import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ToggleRow as Toggle } from '@/components/ui/Toggle';
@@ -20,6 +21,7 @@ import {
   UploadButton,
   selectClass,
 } from '@/features/studio/controls';
+import { FullPreview } from '@/features/templates/FullPreview';
 import { sampleContent } from '@/features/templates/sampleContent';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -58,6 +60,7 @@ export function TemplateBuilderPage() {
   const library = useArtLibrary();
   const [form, setForm] = useState<FormState>(initial);
   const [previewLocale, setPreviewLocale] = useState<'ar' | 'en'>('ar');
+  const [fullPreview, setFullPreview] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const categories = useQuery({
@@ -104,6 +107,21 @@ export function TemplateBuilderPage() {
   const content = useMemo(
     () => sampleContent(previewT, form.categorySlug),
     [previewT, form.categorySlug],
+  );
+
+  // The design as it would be saved, so the full-page preview matches the editor.
+  const previewDesign = useMemo<TemplateDesign>(
+    () => ({
+      layout: 'centered',
+      frame: 'none',
+      ornament: 'none',
+      pattern: 'none',
+      font: 'elegant',
+      theme: 'custom',
+      custom: form.custom,
+      palette: form.palette,
+    }),
+    [form.custom, form.palette],
   );
 
   async function save() {
@@ -158,10 +176,28 @@ export function TemplateBuilderPage() {
         <h1 className="text-2xl font-semibold">
           {t(id ? 'builder.editTitle' : 'builder.newTitle')}
         </h1>
-        <Button onClick={() => void save()} loading={saving}>
-          {t('common.save')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" onClick={() => setFullPreview(true)}>
+            <Eye className="size-4" aria-hidden />
+            {t('builder.previewFull')}
+          </Button>
+          <Button onClick={() => void save()} loading={saving}>
+            {t('common.save')}
+          </Button>
+        </div>
       </div>
+      <Modal
+        open={fullPreview}
+        onClose={() => setFullPreview(false)}
+        title={t('builder.previewFull')}
+        className="max-w-md"
+      >
+        <FullPreview
+          design={previewDesign}
+          categorySlug={form.categorySlug}
+          locale={previewLocale}
+        />
+      </Modal>
       <DesignEditor
         custom={form.custom}
         palette={form.palette}

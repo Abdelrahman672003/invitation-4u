@@ -106,15 +106,32 @@ function useNow(enabled: boolean) {
   return now;
 }
 
-/** Fades content in as it scrolls into view; shows it at once when motion is reduced or unsupported. */
+type RevealVariant = 'up' | 'fade' | 'zoom' | 'start' | 'end';
+
+/** Where each reveal starts from, before the content settles into place. */
+const revealFrom: Record<RevealVariant, string> = {
+  up: 'translate-y-10',
+  fade: '',
+  zoom: 'scale-90',
+  // "start" and "end" follow the reading direction, so they mirror in Arabic.
+  start: 'ltr:-translate-x-12 rtl:translate-x-12',
+  end: 'ltr:translate-x-12 rtl:-translate-x-12',
+};
+
+/**
+ * Brings content in as it scrolls into view: it rises, zooms or slides from the side while it fades in
+ * and comes into focus. Shows it at once when motion is reduced or unsupported.
+ */
 function Reveal({
   children,
   className,
   delay = 0,
+  variant = 'up',
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  variant?: RevealVariant;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(() => typeof IntersectionObserver === 'undefined');
@@ -129,7 +146,8 @@ function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      // A little before it is fully in view, so it is moving by the time the eye reaches it.
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -139,8 +157,10 @@ function Reveal({
       ref={ref}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
-        'relative z-10 transition-all duration-700 ease-out',
-        shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0',
+        'relative z-10 transition-[opacity,transform,filter] duration-[900ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+        shown
+          ? 'translate-x-0 translate-y-0 scale-100 opacity-100 blur-0'
+          : cn('opacity-0 blur-[3px]', revealFrom[variant]),
         className,
       )}
     >
@@ -462,7 +482,7 @@ export function InvitationLanding({
         {/* Verse or quotation */}
         {content.verse.trim() !== '' && (
           <section className="relative z-10 px-6 py-14 text-center" style={{ color: palette.text }}>
-            <Reveal className="mx-auto max-w-2xl">
+            <Reveal variant="zoom" className="mx-auto max-w-2xl">
               <figure
                 className="relative overflow-hidden rounded-[2rem] px-8 py-12"
                 style={glassCard('strong')}
@@ -534,7 +554,7 @@ export function InvitationLanding({
               {t('landing.detailsTitle')}
             </Heading>
             <div className={cn('grid gap-4', text.time ? '@xl:grid-cols-3' : '@xl:grid-cols-2')}>
-              <Reveal delay={0}>
+              <Reveal delay={0} variant="start">
                 <Tile
                   icon={<CalendarDays className="size-6" />}
                   label={t('landing.date')}
@@ -544,7 +564,7 @@ export function InvitationLanding({
                 />
               </Reveal>
               {text.time && (
-                <Reveal delay={120}>
+                <Reveal delay={120} variant="zoom">
                   <Tile
                     icon={<Clock className="size-6" />}
                     label={t('landing.time')}
@@ -554,7 +574,7 @@ export function InvitationLanding({
                   />
                 </Reveal>
               )}
-              <Reveal delay={240}>
+              <Reveal delay={240} variant="end">
                 <Tile
                   icon={<MapPin className="size-6" />}
                   label={t('landing.place')}
@@ -705,7 +725,7 @@ export function InvitationLanding({
                       >
                         <Clock className="size-5" />
                       </span>
-                      <Reveal delay={index * 90}>
+                      <Reveal delay={index * 90} variant={index % 2 === 0 ? 'start' : 'end'}>
                         <div
                           className="relative overflow-hidden rounded-3xl px-6 py-5 transition-transform duration-300 hover:-translate-y-1"
                           style={glassCard('strong')}
@@ -838,7 +858,7 @@ export function InvitationLanding({
               className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-80 max-w-xl -translate-y-1/2 rounded-full blur-3xl"
               style={{ background: palette.accent, opacity: 0.22 }}
             />
-            <Reveal className="mx-auto max-w-md">
+            <Reveal variant="zoom" className="mx-auto max-w-md">
               <div
                 className="rounded-[2rem] p-2 [&_form]:rounded-[1.5rem] [&_form]:border-white/40 [&_form]:bg-transparent [&_form]:shadow-none"
                 style={glassCard('strong')}
