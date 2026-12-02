@@ -101,41 +101,41 @@ export async function uploadMusic(
 }
 
 /** Admin: uploads template artwork as it is (no resizing, so PNG transparency is kept). */
-export async function uploadAsset(file: File): Promise<string> {
+export async function uploadAsset(file: File, onProgress?: UploadProgress): Promise<string> {
   if (
     file.size > 6 * 1024 * 1024 ||
     !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
   ) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'validation.photo');
   }
-  const response = await fetch(`${API_BASE_PATH}/admin/assets`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': file.type },
-    body: file,
-  });
-  const payload = (await response.json().catch(() => null)) as { data?: { name: string } } | null;
-  if (!response.ok || !payload?.data)
-    throw new ApiError(response.status, 'VALIDATION_ERROR', 'validation.photo');
-  return payload.data.name;
+  const data = await send<{ name: string }>(
+    `${API_BASE_PATH}/admin/assets`,
+    file.type,
+    file,
+    onProgress,
+    'validation.photo',
+  );
+  return data.name;
 }
 
 /** Customer: uploads Design Studio artwork for an invitation, as it is (PNG transparency is kept). */
-export async function uploadArt(invitationId: string, file: File): Promise<string> {
+export async function uploadArt(
+  invitationId: string,
+  file: File,
+  onProgress?: UploadProgress,
+): Promise<string> {
   if (
     file.size > 3 * 1024 * 1024 ||
     !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
   ) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'validation.photo');
   }
-  const response = await fetch(`${API_BASE_PATH}/invitations/${invitationId}/art`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': file.type },
-    body: file,
-  });
-  const payload = (await response.json().catch(() => null)) as { data?: { name: string } } | null;
-  if (!response.ok || !payload?.data)
-    throw new ApiError(response.status, 'VALIDATION_ERROR', 'validation.photo');
-  return payload.data.name;
+  const data = await send<{ name: string }>(
+    `${API_BASE_PATH}/invitations/${invitationId}/art`,
+    file.type,
+    file,
+    onProgress,
+    'validation.photo',
+  );
+  return data.name;
 }

@@ -280,6 +280,7 @@ function LibraryManager() {
   const library = useArtLibrary();
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   async function add(file: File | undefined) {
     if (!file) return;
@@ -287,9 +288,10 @@ function LibraryManager() {
       toast.error(t('studio.labelRequired'));
       return;
     }
+    setProgress(0);
     setBusy(true);
     try {
-      const name = await uploadAsset(file);
+      const name = await uploadAsset(file, setProgress);
       await api('/art-assets', { method: 'POST', body: { file: name, label: label.trim() } });
       setLabel('');
       await client.invalidateQueries({ queryKey: ['art-assets'] });
@@ -314,6 +316,7 @@ function LibraryManager() {
       </Labeled>
       <UploadButton
         busy={busy}
+        progress={progress}
         label={t('studio.addToLibrary')}
         onFile={(file) => void add(file)}
       />

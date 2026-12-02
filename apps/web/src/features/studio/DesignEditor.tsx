@@ -98,7 +98,7 @@ interface Props {
   palette: Palette;
   onChange: (next: { custom: CustomDesign; palette: Palette }) => void;
   /** Uploads one image and returns its stored name. */
-  uploadImage: (file: File) => Promise<string>;
+  uploadImage: (file: File, onProgress?: (fraction: number) => void) => Promise<string>;
   /** Ready-made artwork to add with one tap. */
   library: ArtItem[];
   /** Sample or real text shown on the poster while designing. */
@@ -140,6 +140,7 @@ export function DesignEditor({
   const [open, setOpen] = useState<SectionId>('photo');
   const [selection, setSelection] = useState<Selection>({ kind: 'photo' });
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [ratios, setRatios] = useState<Record<string, number>>({});
 
   const setCustom = (patch: Partial<CustomDesign>) =>
@@ -195,9 +196,10 @@ export function DesignEditor({
 
   async function upload(file: File | undefined, apply: (name: string) => void) {
     if (!file) return;
+    setProgress(0);
     setUploading(true);
     try {
-      apply(await uploadImage(file));
+      apply(await uploadImage(file, setProgress));
     } catch {
       toast.error(t('builder.uploadFailed'));
     } finally {
@@ -334,6 +336,7 @@ export function DesignEditor({
           <div className="flex flex-wrap items-center gap-2">
             <UploadButton
               busy={uploading}
+              progress={progress}
               label={t(custom.background.image ? 'builder.changeImage' : 'builder.bgImage')}
               onFile={(file) =>
                 void upload(file, (image) =>
@@ -361,6 +364,7 @@ export function DesignEditor({
               )}
               <UploadButton
                 busy={uploading}
+                progress={progress}
                 label={t(custom.decor ? 'builder.changeImage' : 'studio.decorAdd')}
                 onFile={(file) => void upload(file, (decor) => setCustom({ decor }))}
               />
@@ -409,6 +413,7 @@ export function DesignEditor({
           )}
           <UploadButton
             busy={uploading}
+            progress={progress}
             label={t('builder.addLayer')}
             onFile={(file) => void upload(file, addLayer)}
           />

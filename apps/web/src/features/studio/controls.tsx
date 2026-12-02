@@ -1,6 +1,8 @@
 import { useRef, type ReactNode } from 'react';
 import { ChevronDown, ImagePlus, TriangleAlert } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
+import { UploadBar } from '@/components/ui/UploadBar';
 import { ColorInput } from '@/components/ui/Pickers';
 import { cn } from '@/lib/cn';
 
@@ -218,12 +220,16 @@ export function UploadButton({
   label,
   onFile,
   busy,
+  progress,
 }: {
   label: string;
   onFile: (file: File | undefined) => void;
   busy: boolean;
+  /** How much has been sent (0 to 1); shows a progress bar while busy. */
+  progress?: number;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
   return (
     <>
       <Button
@@ -236,6 +242,11 @@ export function UploadButton({
         <ImagePlus className="size-4" aria-hidden />
         {label}
       </Button>
+      {busy && progress !== undefined && (
+        <div className="basis-full">
+          <UploadBar fraction={progress} label={t('editor.fields.uploading')} />
+        </div>
+      )}
       <input
         ref={input}
         type="file"
