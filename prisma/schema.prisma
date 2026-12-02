@@ -121,6 +121,8 @@ model EventCategory {
   nameAr    String   @map("name_ar")
   enabled   Boolean  @default(true)
   sortOrder Int      @default(0) @map("sort_order")
+  /// An uploaded picture shown in the empty photo frame of this occasion's template thumbnails.
+  samplePhoto String?  @map("sample_photo")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

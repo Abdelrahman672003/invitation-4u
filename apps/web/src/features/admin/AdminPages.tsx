@@ -21,7 +21,9 @@ import {
 } from '@invite/shared';
 import { PageContainer, PageHeader } from '@/components/layout/Layouts';
 import { Button, buttonClasses } from '@/components/ui/Button';
+import { UploadButton } from '@/features/studio/controls';
 import { TemplateThumb } from '@/features/templates/TemplateThumb';
+import { mediaUrl, uploadAsset } from '@/lib/media';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Card';
@@ -1047,6 +1049,7 @@ interface AdminCategory {
   nameEn: string;
   nameAr: string;
   enabled: boolean;
+  samplePhoto: string | null;
   subtypes: { id: string; nameEn: string; nameAr: string; enabled: boolean }[];
 }
 
@@ -1173,6 +1176,66 @@ function AddEntry({
   );
 }
 
+/** Uploads the picture shown in the empty photo frame of this occasion's template thumbnails. */
+function SamplePhotoRow({ category }: { category: AdminCategory }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const save = useAdminAction(
+    (samplePhoto: string | null) => patchJson(`categories/${category.id}`, { samplePhoto }),
+    (_result, samplePhoto) => t(samplePhoto ? 'admin.toast.photoSet' : 'admin.toast.photoRemoved'),
+  );
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setProgress(0);
+    setBusy(true);
+    try {
+      const name = await uploadAsset(file, setProgress);
+      await save.mutateAsync(name);
+    } catch {
+      toast.error(t('builder.uploadFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+      <div className="h-16 w-12 shrink-0 overflow-hidden rounded-md bg-sunken">
+        {category.samplePhoto && (
+          <img src={mediaUrl(category.samplePhoto)} alt="" className="size-full object-cover" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="font-medium">{t('admin.samplePhoto')}</p>
+        <p className="text-muted">
+          {category.samplePhoto ? t('admin.samplePhotoSet') : t('admin.samplePhotoDefault')}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <UploadButton
+          busy={busy}
+          progress={progress}
+          label={t(category.samplePhoto ? 'builder.changeImage' : 'admin.samplePhotoAdd')}
+          onFile={(file) => void upload(file)}
+        />
+        {category.samplePhoto && (
+          <Button
+            size="sm"
+            variant="ghost"
+            loading={save.isPending && !busy}
+            onClick={() => save.mutate(null)}
+          >
+            {t('builder.remove')}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function AdminCatalogPage() {
   const { t } = useTranslation();
   const locale = currentLocale();
@@ -1207,6 +1270,7 @@ export function AdminCatalogPage() {
                 enabled={category.enabled}
               />
             </div>
+            <SamplePhotoRow category={category} />
             <div className="mt-3 space-y-3 border-t border-line pt-3">
               {category.subtypes.length === 0 && (
                 <p className="text-sm text-muted">{t('admin.noTypes')}</p>

@@ -24,6 +24,8 @@ export interface EventCategoryDto {
   slug: string;
   nameEn: string;
   nameAr: string;
+  /** Stored file name of the occasion's sample picture, if one was uploaded. */
+  samplePhoto: string | null;
   subtypes: EventSubtypeDto[];
 }
 

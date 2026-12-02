@@ -16,6 +16,7 @@ categoriesRouter.get('/', async (_req, res) => {
     slug: category.slug,
     nameEn: category.nameEn,
     nameAr: category.nameAr,
+    samplePhoto: category.samplePhoto,
     subtypes: category.subtypes.map((subtype) => ({
       id: subtype.id,
       slug: subtype.slug,

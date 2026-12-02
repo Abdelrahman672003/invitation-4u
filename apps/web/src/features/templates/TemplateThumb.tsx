@@ -3,7 +3,9 @@ import { directionFor, type TemplateDto } from '@invite/shared';
 import { InvitationRenderer } from '@/components/invitation/InvitationRenderer';
 import birthdayPhoto from '@/assets/sample-photo-birthday.webp';
 import weddingPhoto from '@/assets/sample-photo.webp';
+import { useCategories } from '@/features/categories/api';
 import { currentLocale } from '@/i18n';
+import { mediaUrl } from '@/lib/media';
 import { sampleContent } from './sampleContent';
 
 /** The sample picture for each occasion; an occasion without one keeps the empty photo frame. */
@@ -22,6 +24,11 @@ export function TemplateThumb({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const categories = useCategories();
+  // A picture uploaded for the occasion in the admin catalog wins over the built-in one.
+  const uploaded = categories.data?.find(
+    (category) => category.slug === template.categorySlug,
+  )?.samplePhoto;
   return (
     <InvitationRenderer
       design={template.design}
@@ -29,7 +36,7 @@ export function TemplateThumb({
       dir={directionFor(currentLocale())}
       eventDate="2026-12-10"
       // A sample picture where the customer's own photo goes, so a design reads as it will look filled in.
-      photo={samplePhotos[template.categorySlug] ?? null}
+      photo={uploaded ? mediaUrl(uploaded) : (samplePhotos[template.categorySlug] ?? null)}
       className={className ?? 'rounded-xl shadow-soft'}
     />
   );

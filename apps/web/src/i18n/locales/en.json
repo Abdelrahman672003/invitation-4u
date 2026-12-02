@@ -187,6 +187,10 @@
     }
   },
   "admin": {
+    "samplePhoto": "Occasion sample photo",
+    "samplePhotoSet": "Shown in the customer photo frame of this occasion's templates.",
+    "samplePhotoDefault": "None uploaded: the built-in picture is used.",
+    "samplePhotoAdd": "Upload photo",
     "preview": "Preview",
     "title": "Overview",
     "subtitle": "Key platform metrics.",
@@ -252,6 +256,8 @@
     "unlimited": "Unlimited",
     "templatesNote": "Names and order are saved with the Save button. Status and Premium apply immediately. Archiving a template hides it from new invitations only.",
     "toast": {
+      "photoSet": "Photo saved",
+      "photoRemoved": "Photo removed",
       "saved": "Saved successfully",
       "failed": "Something went wrong. Nothing was changed.",
       "promoted": "{{email}} is now an admin",

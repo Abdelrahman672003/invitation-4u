@@ -142,3 +142,21 @@ describe('admin actions', () => {
     expect((await request(app).get('/api/v1/categories')).body.data).toEqual([]);
   });
 });
+
+describe('occasion sample photo', () => {
+  it('lets an administrator set and remove it, only for files that exist, and exposes it publicly', async () => {
+    const w = await world();
+    const missing = `${'a'.repeat(32)}.webp`;
+    // A name that is not a stored upload is refused.
+    expect((await patch(w.adminAgent, `/admin/categories/${w.category.id}`, { samplePhoto: 'whatever.webp' })).status).toBe(400);
+    expect((await patch(w.adminAgent, `/admin/categories/${w.category.id}`, { samplePhoto: missing })).status).toBe(404);
+    // Removing is always allowed, and an empty change is not.
+    expect((await patch(w.adminAgent, `/admin/categories/${w.category.id}`, { samplePhoto: null })).status).toBe(200);
+    expect((await patch(w.adminAgent, `/admin/categories/${w.category.id}`, {})).status).toBe(400);
+    // Customers cannot change it.
+    expect((await patch(w.customerAgent, `/admin/categories/${w.category.id}`, { samplePhoto: null })).status).toBe(403);
+    // The public list carries the field (null while nothing is uploaded).
+    const list = await request(app).get('/api/v1/categories');
+    expect(list.body.data[0]).toHaveProperty('samplePhoto', null);
+  });
+});

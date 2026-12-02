@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { access } from 'node:fs/promises';
+import path from 'node:path';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Prisma } from '@prisma/client';
@@ -14,6 +16,7 @@ import { AppError, notFound, parseInput } from '../../lib/errors.js';
 import { recordAudit } from '../../lib/audit.js';
 import { prisma } from '../../lib/prisma.js';
 import { requireRole } from '../../middleware/auth.js';
+import { uploadDir } from '../media/media.routes.js';
 import {
   paymentWithRelations,
   reconcilePayment,
@@ -741,6 +744,7 @@ adminRouter.get('/categories', async (_req, res) => {
       nameAr: row.nameAr,
       enabled: row.enabled,
       sortOrder: row.sortOrder,
+      samplePhoto: row.samplePhoto,
       subtypes: row.subtypes.map((s) => ({
         id: s.id,
         slug: s.slug,
@@ -813,9 +817,28 @@ adminRouter.post('/categories/:id/subtypes', async (req, res) => {
 
 const enabledPatch = z.object({ enabled: z.boolean() }).strict();
 
+const categoryPatch = z
+  .object({
+    enabled: z.boolean().optional(),
+    // The stored name of a file uploaded through /admin/assets; null removes the picture.
+    samplePhoto: z
+      .string()
+      .regex(/^[a-f0-9]{32}\.(jpg|png|webp)$/)
+      .nullable()
+      .optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, 'Nothing to change');
+
 adminRouter.patch('/categories/:id', async (req, res) => {
   const id = parseInput(uuid, req.params.id);
-  const input = parseInput(enabledPatch, req.body);
+  const input = parseInput(categoryPatch, req.body);
+  if (input.samplePhoto) {
+    // Only a file that was really uploaded can be used.
+    await access(path.join(uploadDir, input.samplePhoto)).catch(() => {
+      throw notFound('File not found');
+    });
+  }
   const result = await prisma.eventCategory.updateMany({ where: { id }, data: input });
   if (result.count === 0) throw notFound('Category not found');
   await recordAudit({
