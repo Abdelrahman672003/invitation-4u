@@ -45,7 +45,7 @@ describe('InvitationRenderer', () => {
     const { container } = renderWithProviders(
       <InvitationRenderer design={design} content={content} dir="rtl" />,
     );
-    expect(screen.getByText('Sara & Omar')).toBeInTheDocument();
+    expect(screen.getByLabelText('Sara & Omar')).toBeInTheDocument();
     expect(container.querySelector('[dir="rtl"]')).not.toBeNull();
   });
 

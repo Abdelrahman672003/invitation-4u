@@ -57,6 +57,8 @@ interface Props {
   watermark?: boolean;
   /** Inside the editor the hero fills a preview pane instead of the whole screen. */
   embedded?: boolean;
+  /** Only the cover, filling its box: used for thumbnails so they always match the real page. */
+  coverOnly?: boolean;
   className?: string;
 }
 
@@ -204,11 +206,13 @@ function Heading({
 }) {
   const look = useLook();
   const font = look.headingFont || titleFont;
+  // Script themes keep a quiet script title; every other theme gets a small, spaced label between
+  // two hairlines, so the headings stay out of the way of the content.
   if (look.heading === 'script') {
     return (
-      <div className="mb-10 text-center">
+      <div className="mb-8 text-center">
         <h2
-          className={cn('text-[clamp(2.4rem,10cqw,4rem)] leading-tight', font)}
+          className={cn('text-[clamp(1.9rem,7cqw,2.6rem)] leading-tight', font)}
           style={{ color: accent }}
         >
           {children}
@@ -216,39 +220,31 @@ function Heading({
       </div>
     );
   }
-  if (look.heading === 'caps') {
-    return (
-      <div className="mb-10 text-center">
-        <h2
-          className={cn(
-            'text-[clamp(1.1rem,3.6cqw,1.6rem)] uppercase leading-tight tracking-[0.28em] rtl:tracking-normal',
-            font,
-          )}
-          style={{ color }}
-        >
-          {children}
-        </h2>
-        <div className="mx-auto mt-4 h-px w-10" style={{ background: accent }} />
-      </div>
-    );
-  }
   return (
-    <div className="mb-10 text-center">
+    <div className="mb-8 flex items-center justify-center gap-4" style={{ color: accent }}>
+      <span
+        aria-hidden
+        className="h-px w-8 @md:w-14"
+        style={{ background: `linear-gradient(90deg, transparent, ${accent})` }}
+      />
       <h2
-        className={cn('text-[clamp(2.25rem,9cqw,3.75rem)] leading-tight', font)}
-        style={{ color }}
+        className={cn(
+          'text-[clamp(0.95rem,3.2cqw,1.2rem)] uppercase leading-tight tracking-[0.3em] rtl:tracking-[0.08em]',
+          font,
+          look.heading === 'caps' ? 'font-light' : 'font-semibold',
+        )}
+        style={{ color: look.heading === 'caps' ? color : accent }}
       >
         {children}
       </h2>
       {look.heading === 'ornament' ? (
-        <div className="mx-auto mt-4 flex w-40 items-center gap-3" aria-hidden>
-          <span className="h-px flex-1" style={{ background: accent }} />
-          <span className="size-2 rotate-45" style={{ background: accent }} />
-          <span className="h-px flex-1" style={{ background: accent }} />
-        </div>
-      ) : (
-        <div className="mx-auto mt-4 h-px w-16" style={{ background: accent }} />
-      )}
+        <span aria-hidden className="size-1.5 rotate-45" style={{ background: accent }} />
+      ) : null}
+      <span
+        aria-hidden
+        className="h-px w-8 @md:w-14"
+        style={{ background: `linear-gradient(270deg, transparent, ${accent})` }}
+      />
     </div>
   );
 }
@@ -268,6 +264,7 @@ export function InvitationLanding({
   guestbook,
   watermark,
   embedded,
+  coverOnly,
   className,
 }: Props) {
   const t = i18n.getFixedT(locale);
@@ -385,7 +382,7 @@ export function InvitationLanding({
           <header
             className={cn(
               'relative flex flex-col items-center justify-center gap-6 px-4 py-10',
-              embedded ? 'min-h-[34rem]' : 'min-h-svh',
+              coverOnly ? 'h-full' : embedded ? 'min-h-[34rem]' : 'min-h-svh',
             )}
             style={{ background: posterBackdrop(design) }}
           >
@@ -419,7 +416,7 @@ export function InvitationLanding({
           <header
             className={cn(
               'relative flex flex-col items-center justify-center px-6 text-center',
-              embedded ? 'min-h-[34rem]' : 'min-h-svh',
+              coverOnly ? 'h-full' : embedded ? 'min-h-[34rem]' : 'min-h-svh',
             )}
             style={{
               backgroundColor: palette.background,
@@ -545,352 +542,367 @@ export function InvitationLanding({
           </header>
         )}
 
-        {/* Verse or quotation */}
-        {sections.verse && content.verse.trim() !== '' && (
-          <section className="relative z-10 px-8 py-16 text-center" style={{ color: palette.text }}>
-            <Reveal variant="fade" className="mx-auto max-w-2xl">
-              <figure>
-                <Divider palette={palette} className="mb-8" />
-                <p
-                  className={cn(
-                    'whitespace-pre-line text-balance text-[clamp(1.25rem,4.4cqw,1.9rem)] leading-loose',
-                    passageFont(content.verseFont, titleFont),
-                  )}
-                >
-                  {content.verse}
-                </p>
-                <Divider palette={palette} className="mt-8" />
-              </figure>
-            </Reveal>
-          </section>
-        )}
-
-        {/* 2. Date poster */}
-        <section id="details" className={cn(pad, 'overflow-hidden text-center')}>
-          <Decor palette={palette} />
-          <Reveal className="mx-auto max-w-3xl">
-            <h2 className="sr-only">{t('landing.detailsTitle')}</h2>
-            {dateParts && (
-              <div
-                className="mx-auto mb-6 max-w-xs overflow-hidden rounded-3xl"
-                style={glassCard('strong')}
+        {!coverOnly && (
+          <>
+            {/* Verse or quotation */}
+            {sections.verse && content.verse.trim() !== '' && (
+              <section
+                className="relative z-10 px-8 py-16 text-center"
+                style={{ color: palette.text }}
               >
-                <p
-                  className="py-3 text-lg font-medium"
-                  style={{ background: palette.accent, color: onAccent }}
-                >
-                  {dateParts.month} {dateParts.year}
-                </p>
-                <p
-                  className={cn(
-                    'pt-5 text-[5.5rem] leading-none tabular-nums',
-                    look.heading === 'script'
-                      ? 'font-luxe font-semibold'
-                      : look.headingFont || titleFont,
-                  )}
-                  style={{ color: palette.accent }}
-                >
-                  {dateParts.day}
-                </p>
-                <p className="pb-6 pt-3 text-xl">{dateParts.weekday}</p>
-              </div>
+                <Reveal variant="fade" className="mx-auto max-w-2xl">
+                  <figure>
+                    <Divider palette={palette} className="mb-8" />
+                    <p
+                      className={cn(
+                        'whitespace-pre-line text-balance text-[clamp(1.25rem,4.4cqw,1.9rem)] leading-loose',
+                        passageFont(content.verseFont, titleFont),
+                      )}
+                    >
+                      {content.verse}
+                    </p>
+                    <Divider palette={palette} className="mt-8" />
+                  </figure>
+                </Reveal>
+              </section>
             )}
-            <div className={cn('grid gap-4', text.time && '@md:grid-cols-2')}>
-              {text.time && (
-                <div className="rounded-3xl" style={glassCard()}>
-                  <Tile
-                    icon={<Clock className="size-6" />}
-                    label={t('landing.time')}
-                    value={text.time}
-                    accent={palette.accent}
-                    muted={palette.muted}
-                  />
+
+            {/* 2. Date poster */}
+            <section id="details" className={cn(pad, 'overflow-hidden text-center')}>
+              <Decor palette={palette} />
+              <Reveal className="mx-auto max-w-3xl">
+                <h2 className="sr-only">{t('landing.detailsTitle')}</h2>
+                {dateParts && (
+                  <div
+                    className="mx-auto mb-6 max-w-xs overflow-hidden rounded-3xl"
+                    style={glassCard('strong')}
+                  >
+                    <p
+                      className="py-3 text-lg font-medium"
+                      style={{ background: palette.accent, color: onAccent }}
+                    >
+                      {dateParts.month} {dateParts.year}
+                    </p>
+                    <p
+                      className={cn(
+                        'pt-5 text-[5.5rem] leading-none tabular-nums',
+                        look.heading === 'script'
+                          ? 'font-luxe font-semibold'
+                          : look.headingFont || titleFont,
+                      )}
+                      style={{ color: palette.accent }}
+                    >
+                      {dateParts.day}
+                    </p>
+                    <p className="pb-6 pt-3 text-xl">{dateParts.weekday}</p>
+                  </div>
+                )}
+                <div className={cn('grid gap-4', text.time && '@md:grid-cols-2')}>
+                  {text.time && (
+                    <div className="rounded-3xl" style={glassCard()}>
+                      <Tile
+                        icon={<Clock className="size-6" />}
+                        label={t('landing.time')}
+                        value={text.time}
+                        accent={palette.accent}
+                        muted={palette.muted}
+                      />
+                    </div>
+                  )}
+                  <div className="rounded-3xl" style={glassCard()}>
+                    <Tile
+                      icon={<MapPin className="size-6" />}
+                      label={t('landing.place')}
+                      value={text.venue}
+                      sub={text.address}
+                      accent={palette.accent}
+                      muted={palette.muted}
+                    />
+                  </div>
                 </div>
-              )}
-              <div className="rounded-3xl" style={glassCard()}>
-                <Tile
-                  icon={<MapPin className="size-6" />}
-                  label={t('landing.place')}
-                  value={text.venue}
-                  sub={text.address}
-                  accent={palette.accent}
-                  muted={palette.muted}
-                />
-              </div>
-            </div>
-          </Reveal>
-        </section>
+              </Reveal>
+            </section>
 
-        {/* 3. Countdown: a dark band that breaks up the page */}
-        {sections.countdown && eventAt !== null && (
-          <section
-            className={cn(pad, 'text-center')}
-            style={{ color: palette.text }}
-            aria-label={t('landing.countdownTitle')}
-          >
-            <Reveal className="mx-auto max-w-2xl">
-              <p className="mb-8 text-lg" style={{ color: palette.muted }}>
-                {t('landing.countdownTitle')}
-              </p>
-              <Countdown
-                target={eventAt}
-                now={now}
-                locale={locale}
-                t={t}
-                accent={palette.accent}
-                cardStyle={glassCard()}
-                fontClass={look.headingFont || titleFont}
-              />
-            </Reveal>
-          </section>
-        )}
+            {/* 3. Countdown: a dark band that breaks up the page */}
+            {sections.countdown && eventAt !== null && (
+              <section
+                className={cn(pad, 'text-center')}
+                style={{ color: palette.text }}
+                aria-label={t('landing.countdownTitle')}
+              >
+                <Reveal className="mx-auto max-w-2xl">
+                  <p className="mb-8 text-lg" style={{ color: palette.muted }}>
+                    {t('landing.countdownTitle')}
+                  </p>
+                  <Countdown
+                    target={eventAt}
+                    now={now}
+                    locale={locale}
+                    t={t}
+                    accent={palette.accent}
+                    cardStyle={glassCard()}
+                    fontClass={look.headingFont || titleFont}
+                  />
+                </Reveal>
+              </section>
+            )}
 
-        {/* Calendar */}
-        {sections.calendar && eventDate && (
-          <section className={pad}>
-            <Reveal className="mx-auto max-w-2xl">
-              <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
-                {t('landing.calendarTitle')}
-              </Heading>
-              <CalendarCard
-                details={{
-                  title: text.title,
-                  date: eventDate,
-                  time: content.time,
-                  venue: text.venue,
-                  address: content.venueAddress,
-                  timeZone: EVENT_TIMEZONE,
-                }}
-                locale={locale}
-                palette={palette}
-                googleLabel={t('landing.addToCalendar')}
-                icsLabel={t('landing.downloadIcs')}
-                embedded={embedded}
-              />
-            </Reveal>
-          </section>
-        )}
-
-        {/* 4. Story and message */}
-        {(hasStory || text.message) && (
-          <section className={cn(pad, 'overflow-hidden')}>
-            <Decor palette={palette} />
-            <Reveal className="mx-auto max-w-2xl text-center">
-              {hasStory && (
-                <>
+            {/* Calendar */}
+            {sections.calendar && eventDate && (
+              <section className={pad}>
+                <Reveal className="mx-auto max-w-2xl">
                   <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
-                    {t('landing.storyTitle')}
+                    {t('landing.calendarTitle')}
                   </Heading>
+                  <CalendarCard
+                    details={{
+                      title: text.title,
+                      date: eventDate,
+                      time: content.time,
+                      venue: text.venue,
+                      address: content.venueAddress,
+                      timeZone: EVENT_TIMEZONE,
+                    }}
+                    locale={locale}
+                    palette={palette}
+                    googleLabel={t('landing.addToCalendar')}
+                    icsLabel={t('landing.downloadIcs')}
+                    embedded={embedded}
+                  />
+                </Reveal>
+              </section>
+            )}
+
+            {/* 4. Story and message */}
+            {(hasStory || text.message) && (
+              <section className={cn(pad, 'overflow-hidden')}>
+                <Decor palette={palette} />
+                <Reveal className="mx-auto max-w-2xl text-center">
+                  {hasStory && (
+                    <>
+                      <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
+                        {t('landing.storyTitle')}
+                      </Heading>
+                      <p
+                        className={cn(
+                          'whitespace-pre-line text-balance text-lg leading-loose',
+                          passageFont(content.storyFont, ''),
+                        )}
+                        style={{ color: palette.muted }}
+                      >
+                        {content.story}
+                      </p>
+                    </>
+                  )}
+                  {text.message && (
+                    <blockquote
+                      className={cn(
+                        'text-[clamp(1.35rem,5cqw,2rem)] leading-relaxed',
+                        hasStory && 'mt-16',
+                      )}
+                      style={{ color: palette.text }}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn('block text-7xl leading-none', look.headingFont || titleFont)}
+                        style={{ color: palette.accent }}
+                      >
+                        &ldquo;
+                      </span>
+                      {text.message}
+                    </blockquote>
+                  )}
+                </Reveal>
+              </section>
+            )}
+
+            {/* Photo gallery */}
+            {sections.gallery && content.gallery.length > 0 && (
+              <section className={cn(pad, 'overflow-hidden')}>
+                <Decor palette={palette} />
+                <Reveal className="mx-auto max-w-4xl">
+                  <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
+                    {t('landing.galleryTitle')}
+                  </Heading>
+                  <Gallery
+                    photos={content.gallery}
+                    layout={content.galleryLayout}
+                    closeLabel={t('landing.close')}
+                    palette={palette}
+                  />
+                </Reveal>
+              </section>
+            )}
+
+            {/* 5. Programme */}
+            {hasSchedule && (
+              <section className={pad}>
+                <Reveal className="mx-auto max-w-4xl">
+                  <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
+                    {t('landing.scheduleTitle')}
+                  </Heading>
+                  <ol className="mx-auto max-w-xl space-y-3">
+                    {schedule.map((item, index) => (
+                      <li key={index}>
+                        <Reveal delay={index * 80} variant="up">
+                          <div
+                            className="flex items-center gap-5 rounded-3xl px-5 py-4"
+                            style={glassCard()}
+                          >
+                            <p
+                              className={cn(
+                                'min-w-[5.5rem] rounded-2xl px-3 py-2 text-center text-xl leading-none tabular-nums',
+                                look.headingFont || titleFont,
+                              )}
+                              style={{ background: palette.accent, color: onAccent }}
+                            >
+                              {formatClock(item.time, locale)}
+                            </p>
+                            <p className={cn('text-xl leading-snug', titleFont)}>{item.title}</p>
+                          </div>
+                        </Reveal>
+                      </li>
+                    ))}
+                  </ol>
+                </Reveal>
+              </section>
+            )}
+
+            {/* 6. Venue and map: a band in the accent colour */}
+            {text.venue && (
+              <section
+                className={cn(pad, 'overflow-hidden text-center')}
+                style={{ background: palette.accent, color: onAccent }}
+              >
+                <Reveal className="mx-auto max-w-2xl">
+                  <h2 className="mb-6 text-sm tracking-widest opacity-80 @md:text-base">
+                    {t('landing.venueTitle')}
+                  </h2>
+                  <MapPin className="mx-auto size-8 opacity-90" aria-hidden />
                   <p
                     className={cn(
-                      'whitespace-pre-line text-balance text-lg leading-loose',
-                      passageFont(content.storyFont, ''),
+                      'mt-5 text-[clamp(2.25rem,11cqw,4.5rem)] leading-tight',
+                      look.headingFont || titleFont,
                     )}
-                    style={{ color: palette.muted }}
                   >
-                    {content.story}
+                    {text.venue}
                   </p>
-                </>
-              )}
-              {text.message && (
-                <blockquote
-                  className={cn(
-                    'text-[clamp(1.35rem,5cqw,2rem)] leading-relaxed',
-                    hasStory && 'mt-16',
+                  {text.address && <p className="mt-3 opacity-85">{text.address}</p>}
+                  {mapHref && (
+                    <a
+                      href={mapHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-8 inline-flex h-12 items-center rounded-full px-8 font-medium transition-transform hover:-translate-y-0.5"
+                      style={{ background: onAccent, color: palette.accent }}
+                    >
+                      {t('landing.openMap')}
+                    </a>
                   )}
-                  style={{ color: palette.text }}
-                >
-                  <span
-                    aria-hidden
-                    className={cn('block text-7xl leading-none', look.headingFont || titleFont)}
-                    style={{ color: palette.accent }}
+                </Reveal>
+              </section>
+            )}
+
+            {/* 7. Good to know */}
+            {hasNotes && (
+              <section className={pad}>
+                <Reveal className="mx-auto max-w-3xl">
+                  <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
+                    {t('landing.notesTitle')}
+                  </Heading>
+                  <div className="grid gap-4 @xl:grid-cols-2">
+                    {content.dressCode && (
+                      <Reveal delay={0}>
+                        <Tile
+                          label={t('landing.dressCode')}
+                          value={content.dressCode}
+                          accent={palette.accent}
+                          muted={palette.muted}
+                        />
+                      </Reveal>
+                    )}
+                    {content.notes && (
+                      <Reveal delay={120}>
+                        <Tile
+                          label={t('landing.notes')}
+                          value={content.notes}
+                          accent={palette.accent}
+                          muted={palette.muted}
+                        />
+                      </Reveal>
+                    )}
+                  </div>
+                </Reveal>
+              </section>
+            )}
+
+            {/* 8. RSVP */}
+            {rsvp && (
+              <section
+                id="rsvp"
+                className={cn(pad, 'relative overflow-hidden')}
+                style={{ color: palette.text }}
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-80 max-w-xl -translate-y-1/2 rounded-full blur-3xl"
+                  style={{ background: palette.accent, opacity: 0.22 }}
+                />
+                <Reveal variant="zoom" className="mx-auto max-w-md">
+                  <div
+                    className="rounded-[2rem] p-2 [&_form]:rounded-[1.5rem] [&_form]:border-white/40 [&_form]:bg-transparent [&_form]:shadow-none"
+                    style={glassCard('strong')}
                   >
-                    &ldquo;
-                  </span>
-                  {text.message}
-                </blockquote>
-              )}
-            </Reveal>
-          </section>
-        )}
+                    {rsvp}
+                  </div>
+                </Reveal>
+              </section>
+            )}
 
-        {/* Photo gallery */}
-        {sections.gallery && content.gallery.length > 0 && (
-          <section className={cn(pad, 'overflow-hidden')}>
-            <Decor palette={palette} />
-            <Reveal className="mx-auto max-w-4xl">
-              <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
-                {t('landing.galleryTitle')}
-              </Heading>
-              <Gallery
-                photos={content.gallery}
-                layout={content.galleryLayout}
-                closeLabel={t('landing.close')}
+            {/* Guestbook */}
+            {sections.guestbook && guestbook && (
+              <section id="guestbook" className={cn(pad, 'overflow-hidden')}>
+                <Decor palette={palette} />
+                <Reveal className="mx-auto max-w-2xl">
+                  <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
+                    {t('landing.guestbookTitle')}
+                  </Heading>
+                  {guestbook}
+                </Reveal>
+              </section>
+            )}
+
+            {/* 9. Footer */}
+            <footer
+              className="relative z-10 overflow-hidden px-6 pb-14 pt-16 text-center"
+              style={{ color: palette.text }}
+            >
+              <Divider palette={palette} className="mb-8" />
+              <Seal
                 palette={palette}
+                title={text.title}
+                fontClass={look.headingFont || titleFont}
               />
-            </Reveal>
-          </section>
-        )}
-
-        {/* 5. Programme */}
-        {hasSchedule && (
-          <section className={pad}>
-            <Reveal className="mx-auto max-w-4xl">
-              <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
-                {t('landing.scheduleTitle')}
-              </Heading>
-              <ol className="mx-auto max-w-xl space-y-3">
-                {schedule.map((item, index) => (
-                  <li key={index}>
-                    <Reveal delay={index * 80} variant="up">
-                      <div
-                        className="flex items-center gap-5 rounded-3xl px-5 py-4"
-                        style={glassCard()}
-                      >
-                        <p
-                          className={cn(
-                            'min-w-[5.5rem] rounded-2xl px-3 py-2 text-center text-xl leading-none tabular-nums',
-                            look.headingFont || titleFont,
-                          )}
-                          style={{ background: palette.accent, color: onAccent }}
-                        >
-                          {formatClock(item.time, locale)}
-                        </p>
-                        <p className={cn('text-xl leading-snug', titleFont)}>{item.title}</p>
-                      </div>
-                    </Reveal>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-          </section>
-        )}
-
-        {/* 6. Venue and map: a band in the accent colour */}
-        {text.venue && (
-          <section
-            className={cn(pad, 'overflow-hidden text-center')}
-            style={{ background: palette.accent, color: onAccent }}
-          >
-            <Reveal className="mx-auto max-w-2xl">
-              <h2 className="mb-6 text-sm tracking-widest opacity-80 @md:text-base">
-                {t('landing.venueTitle')}
-              </h2>
-              <MapPin className="mx-auto size-8 opacity-90" aria-hidden />
-              <p
-                className={cn(
-                  'mt-5 text-[clamp(2.25rem,11cqw,4.5rem)] leading-tight',
-                  look.headingFont || titleFont,
-                )}
-              >
-                {text.venue}
-              </p>
-              {text.address && <p className="mt-3 opacity-85">{text.address}</p>}
-              {mapHref && (
-                <a
-                  href={mapHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-8 inline-flex h-12 items-center rounded-full px-8 font-medium transition-transform hover:-translate-y-0.5"
-                  style={{ background: onAccent, color: palette.accent }}
-                >
-                  {t('landing.openMap')}
+              <p className={cn('relative mt-4 text-2xl', titleFont)}>{text.title}</p>
+              <SocialLinks
+                className="relative mt-6 justify-center opacity-40"
+                size="size-4"
+                linkClassName="hover:opacity-100"
+              />
+              <p className="relative mt-4 text-xs opacity-70">
+                <a href="/" target="_blank" rel="noopener" className="hover:underline">
+                  {t('public.madeWith')}
                 </a>
-              )}
-            </Reveal>
-          </section>
-        )}
-
-        {/* 7. Good to know */}
-        {hasNotes && (
-          <section className={pad}>
-            <Reveal className="mx-auto max-w-3xl">
-              <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
-                {t('landing.notesTitle')}
-              </Heading>
-              <div className="grid gap-4 @xl:grid-cols-2">
-                {content.dressCode && (
-                  <Reveal delay={0}>
-                    <Tile
-                      label={t('landing.dressCode')}
-                      value={content.dressCode}
-                      accent={palette.accent}
-                      muted={palette.muted}
-                    />
-                  </Reveal>
-                )}
-                {content.notes && (
-                  <Reveal delay={120}>
-                    <Tile
-                      label={t('landing.notes')}
-                      value={content.notes}
-                      accent={palette.accent}
-                      muted={palette.muted}
-                    />
-                  </Reveal>
-                )}
-              </div>
-            </Reveal>
-          </section>
-        )}
-
-        {/* 8. RSVP */}
-        {rsvp && (
-          <section
-            id="rsvp"
-            className={cn(pad, 'relative overflow-hidden')}
-            style={{ color: palette.text }}
-          >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-80 max-w-xl -translate-y-1/2 rounded-full blur-3xl"
-              style={{ background: palette.accent, opacity: 0.22 }}
-            />
-            <Reveal variant="zoom" className="mx-auto max-w-md">
-              <div
-                className="rounded-[2rem] p-2 [&_form]:rounded-[1.5rem] [&_form]:border-white/40 [&_form]:bg-transparent [&_form]:shadow-none"
-                style={glassCard('strong')}
-              >
-                {rsvp}
-              </div>
-            </Reveal>
-          </section>
-        )}
-
-        {/* Guestbook */}
-        {sections.guestbook && guestbook && (
-          <section id="guestbook" className={cn(pad, 'overflow-hidden')}>
-            <Decor palette={palette} />
-            <Reveal className="mx-auto max-w-2xl">
-              <Heading color={palette.text} accent={palette.accent} titleFont={titleFont}>
-                {t('landing.guestbookTitle')}
-              </Heading>
-              {guestbook}
-            </Reveal>
-          </section>
-        )}
-
-        {/* 9. Footer */}
-        <footer
-          className="relative z-10 overflow-hidden px-6 pb-14 pt-16 text-center"
-          style={{ color: palette.text }}
-        >
-          <Divider palette={palette} className="mb-8" />
-          <Seal palette={palette} title={text.title} fontClass={look.headingFont || titleFont} />
-          <p className={cn('relative mt-4 text-2xl', titleFont)}>{text.title}</p>
-          <SocialLinks
-            className="relative mt-6 justify-center opacity-40"
-            size="size-4"
-            linkClassName="hover:opacity-100"
-          />
-          <p className="relative mt-4 text-xs opacity-70">
-            <a href="/" target="_blank" rel="noopener" className="hover:underline">
-              {t('public.madeWith')}
-            </a>
-          </p>
-        </footer>
-        {!embedded && rsvp && (
-          <StickyReply accent={palette.accent} onAccent={onAccent} label={t('landing.replyNow')} />
+              </p>
+            </footer>
+            {!embedded && rsvp && (
+              <StickyReply
+                accent={palette.accent}
+                onAccent={onAccent}
+                label={t('landing.replyNow')}
+              />
+            )}
+          </>
         )}
       </div>
     </LookProvider>

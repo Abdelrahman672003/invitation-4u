@@ -5,6 +5,7 @@ import {
   publicBlessingSchema,
   publicRsvpSchema,
   rsvpDedupeKey,
+  applyDesignOverrides,
   templateDesignSchema,
   type PublicInvitationDto,
 } from '@invite/shared';
@@ -12,6 +13,7 @@ import { env } from '../../config/env.js';
 import { AppError, notFound, parseInput } from '../../lib/errors.js';
 import { isLive } from '../../lib/free-plan.js';
 import { prisma } from '../../lib/prisma.js';
+import { renderShareCard } from '../../lib/og-image.js';
 import { createRateLimiter } from '../../middleware/security.js';
 
 /**
@@ -64,8 +66,35 @@ publicRouter.get('/invitations/:slug', async (req, res) => {
   res.json({ data });
 });
 
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+
+/** The themed picture shown in link previews: the invitation's colours, names, date and venue. */
+publicRouter.get('/share/:slug/image.png', async (req, res) => {
+  const row = await findPublished(String(req.params.slug));
+  const content = invitationContentSchema.parse(row.contentJson);
+  const base = templateDesignSchema.parse(row.templateSnapshot ?? row.template.designConfig);
+  const design = applyDesignOverrides(base, content.design);
+  const locale = row.contentLocale === 'en' ? 'en' : 'ar';
+  const date = row.eventDate
+    ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(row.eventDate)
+    : '';
+  const png = renderShareCard({
+    title: content.headline || content.hostLine || 'Invitation 4u',
+    occasion: content.occasionLine,
+    date,
+    venue: content.venueName,
+    locale,
+    design,
+  });
+  res.set('Cache-Control', 'public, max-age=300');
+  res.type('png').send(png);
+});
 
 /**
  * Link preview for chat apps. WhatsApp and similar crawlers do not run scripts, so the web server
@@ -89,8 +118,7 @@ publicRouter.get('/share/:slug', async (req, res) => {
     description =
       [content.occasionLine, content.venueName].filter(Boolean).join(' · ') ||
       (locale === 'en' ? 'You are invited. Open the invitation.' : description);
-    const picture = content.photo || content.gallery[0];
-    if (picture) image = `${base}${API_BASE_PATH}/media/${picture}`;
+    image = `${base}${API_BASE_PATH}/public/share/${encodeURIComponent(String(req.params.slug))}/image.png`;
   } catch {
     // Missing or ended invitations still get a neutral card.
   }

@@ -867,7 +867,7 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               labels={guestbookLabels(draft.contentLocale, 0)}
             />
           }
-          className="rounded-2xl shadow-lift"
+          className="mx-auto max-w-[48rem] rounded-2xl shadow-lift"
         />
       </div>
     </div>
