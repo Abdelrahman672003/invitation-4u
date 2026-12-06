@@ -22,6 +22,7 @@ import {
   Seal,
   glass,
   lookFor,
+  readableText,
   useLook,
 } from './sectionLook';
 import { EnvelopeIntro } from './Envelope';
@@ -342,6 +343,8 @@ export function InvitationLanding({
   const band = (background: string, color: string): CSSProperties => ({ background, color });
   const pad = 'relative z-10 px-6 py-16 @2xl:py-24';
   const glassCard = (strength?: 'soft' | 'strong') => glass(palette, strength);
+  const cardMuted = readableText(palette.surface, palette.muted, 3.5);
+  const cardAccent = readableText(palette.surface, palette.accent, 3);
 
   return (
     <LookProvider look={look}>
@@ -590,7 +593,7 @@ export function InvitationLanding({
                           ? 'font-luxe font-semibold'
                           : look.headingFont || titleFont,
                       )}
-                      style={{ color: palette.accent }}
+                      style={{ color: cardAccent }}
                     >
                       {dateParts.day}
                     </p>
@@ -604,8 +607,8 @@ export function InvitationLanding({
                         icon={<Clock className="size-6" />}
                         label={t('landing.time')}
                         value={text.time}
-                        accent={palette.accent}
-                        muted={palette.muted}
+                        accent={cardAccent}
+                        muted={cardMuted}
                       />
                     </div>
                   )}
@@ -615,8 +618,8 @@ export function InvitationLanding({
                       label={t('landing.place')}
                       value={text.venue}
                       sub={text.address}
-                      accent={palette.accent}
-                      muted={palette.muted}
+                      accent={cardAccent}
+                      muted={cardMuted}
                     />
                   </div>
                 </div>
@@ -639,7 +642,7 @@ export function InvitationLanding({
                     now={now}
                     locale={locale}
                     t={t}
-                    accent={palette.accent}
+                    accent={cardAccent}
                     cardStyle={glassCard()}
                     fontClass={look.headingFont || titleFont}
                   />

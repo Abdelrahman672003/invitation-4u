@@ -1,9 +1,15 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import type { TemplateDesign } from '@invite/shared';
 
-const fontDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../assets/fonts');
+// The code runs from src/lib in development and from a bundled file in dist in production.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const fontDir =
+  [path.resolve(here, '../assets/fonts'), path.resolve(here, '../../assets/fonts')].find((dir) =>
+    existsSync(dir),
+  ) ?? path.resolve(here, '../assets/fonts');
 const fontFiles = ['Amiri-Arabic', 'Amiri-Latin', 'Plex-Arabic', 'Plex-Latin'].map((name) =>
   path.join(fontDir, `${name}.ttf`),
 );

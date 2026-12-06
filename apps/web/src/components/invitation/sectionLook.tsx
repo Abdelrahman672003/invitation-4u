@@ -167,6 +167,25 @@ export function shade(hex: string, amount: number) {
   return `rgb(${channel(1)} ${channel(3)} ${channel(5)})`;
 }
 
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+  const channel = (value: number) =>
+    value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * channel(r ?? 0) + 0.7152 * channel(g ?? 0) + 0.0722 * channel(b ?? 0);
+}
+
+function contrast(a: string, b: string) {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
+}
+
+/** The preferred text colour if it reads well on `background`, otherwise plain dark or light. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function readableText(background: string, preferred: string, minimum = 4.5) {
+  if (contrast(background, preferred) >= minimum) return preferred;
+  return contrast(background, '#1c1a17') >= contrast(background, '#ffffff') ? '#1c1a17' : '#ffffff';
+}
+
 function isDark(hex: string) {
   const [r, g, b] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
   return ((r ?? 0) * 299 + (g ?? 0) * 587 + (b ?? 0) * 114) / 1000 < 110;
@@ -182,6 +201,8 @@ export function glass(palette: Palette, strength: 'soft' | 'strong' = 'soft'): C
   return {
     // A quiet paper card: the page's surface colour, a fine accent hairline and a very soft shadow.
     background: strength === 'strong' ? palette.surface : `${palette.surface}${dark ? '99' : 'cc'}`,
+    // Text inside a card always contrasts with the card's own colour.
+    color: readableText(palette.surface, palette.text),
     border: `1px solid ${palette.accent}33`,
     boxShadow: `0 18px 40px -28px ${palette.text}40`,
   };

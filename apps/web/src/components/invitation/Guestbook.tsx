@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Send } from 'lucide-react';
 import type { BlessingDto, Locale, TemplateDesign } from '@invite/shared';
-import { glass } from './sectionLook';
+import { glass, readableText } from './sectionLook';
 
 export interface GuestbookLabels {
   name: string;
@@ -96,7 +96,7 @@ export function Guestbook({
           type="submit"
           disabled={pending}
           className="inline-flex h-11 items-center gap-2 rounded-full px-7 font-medium disabled:opacity-60"
-          style={{ background: palette.accent, color: '#fff' }}
+          style={{ background: palette.accent, color: readableText(palette.accent, '#ffffff', 3) }}
         >
           <Send className="size-4 rtl:-scale-x-100" aria-hidden />
           {labels.send}
@@ -128,8 +128,14 @@ export function Guestbook({
               style={glass(palette)}
             >
               <p className="whitespace-pre-line leading-relaxed">{entry.message}</p>
-              <p className="mt-3 text-sm" style={{ color: palette.muted }}>
-                <span className="font-semibold" style={{ color: palette.accent }}>
+              <p
+                className="mt-3 text-sm"
+                style={{ color: readableText(palette.surface, palette.muted, 3.5) }}
+              >
+                <span
+                  className="font-semibold"
+                  style={{ color: readableText(palette.surface, palette.accent, 3) }}
+                >
                   {entry.name}
                 </span>
                 {' · '}

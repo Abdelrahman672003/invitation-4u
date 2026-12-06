@@ -1101,9 +1101,9 @@
     "messageHint": "The link is added after your message.",
     "whatsapp": "Share on WhatsApp",
     "native": "Share…",
-    "greeting": "✨ A special invitation ✨",
+    "greeting": "A special invitation",
     "inviteLine": "We would love to have you join us for",
-    "callToAction": "Open the invitation and confirm your attendance here 👇",
+    "callToAction": "Open the invitation and confirm your attendance here",
     "defaultMessage": "You are invited — {{title}}. Please see the invitation:"
   },
   "guests": {

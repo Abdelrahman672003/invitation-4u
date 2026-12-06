@@ -1,6 +1,6 @@
 import { CalendarPlus, Download } from 'lucide-react';
 import type { Locale, TemplateDesign } from '@invite/shared';
-import { glass } from './sectionLook';
+import { glass, readableText } from './sectionLook';
 
 interface Details {
   title: string;
@@ -123,7 +123,11 @@ export function CalendarCard({
         <p className="mb-3 text-lg font-semibold">{monthName}</p>
         <div className="grid grid-cols-7 gap-y-1 text-sm" role="grid" aria-label={monthName}>
           {weekdays.map((name) => (
-            <span key={name} className="pb-1 text-xs" style={{ color: palette.muted }}>
+            <span
+              key={name}
+              className="pb-1 text-xs"
+              style={{ color: readableText(palette.surface, palette.muted, 3.5) }}
+            >
               {name}
             </span>
           ))}
@@ -136,7 +140,11 @@ export function CalendarCard({
                 className="mx-auto grid size-9 place-items-center rounded-full tabular-nums"
                 style={
                   cell === day
-                    ? { background: palette.accent, color: '#fff', fontWeight: 700 }
+                    ? {
+                        background: palette.accent,
+                        color: readableText(palette.accent, '#ffffff', 3),
+                        fontWeight: 700,
+                      }
                     : undefined
                 }
               >
@@ -148,7 +156,13 @@ export function CalendarCard({
       </div>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         {embedded ? (
-          <span className={buttonClass} style={{ background: palette.accent, color: '#fff' }}>
+          <span
+            className={buttonClass}
+            style={{
+              background: palette.accent,
+              color: readableText(palette.accent, '#ffffff', 3),
+            }}
+          >
             <CalendarPlus className="size-4" aria-hidden />
             {googleLabel}
           </span>
@@ -159,7 +173,10 @@ export function CalendarCard({
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass}
-              style={{ background: palette.accent, color: '#fff' }}
+              style={{
+                background: palette.accent,
+                color: readableText(palette.accent, '#ffffff', 3),
+              }}
             >
               <CalendarPlus className="size-4" aria-hidden />
               {googleLabel}
@@ -168,7 +185,10 @@ export function CalendarCard({
               type="button"
               onClick={() => downloadIcs(details)}
               className={buttonClass}
-              style={{ border: `1px solid ${palette.accent}`, color: palette.accent }}
+              style={{
+                border: `1px solid ${palette.accent}`,
+                color: readableText(palette.surface, palette.accent, 3),
+              }}
             >
               <Download className="size-4" aria-hidden />
               {icsLabel}
