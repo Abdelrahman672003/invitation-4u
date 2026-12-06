@@ -72,7 +72,6 @@ export function MusicField({
         />
       </div>
       {busy && <UploadBar fraction={progress} label={t('editor.fields.uploading')} />}
-      <p className="text-xs text-ink-soft">{t('editor.fields.musicHint')}</p>
       {error && (
         <p role="alert" className="text-sm text-danger-600">
           {t('validation.music')}

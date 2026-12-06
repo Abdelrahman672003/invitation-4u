@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { TemplateDesign } from '@invite/shared';
+import { CUSTOM_FONT_CLASS } from './customFonts';
 
 /** Classes for the two lines the intro shows, so they match the invitation's own hero. */
 export interface IntroFonts {
@@ -7,13 +8,6 @@ export interface IntroFonts {
   title: string;
 }
 
-const FONT_CLASS = {
-  script: 'font-script',
-  luxe: 'font-luxe',
-  caps: 'font-caps',
-  display: 'font-display',
-  sans: 'font-sans',
-} as const;
 const WEIGHT_CLASS = { light: 'font-light', regular: '', bold: 'font-bold' } as const;
 
 /** The font each poster theme draws its small first line and its names in. */
@@ -34,7 +28,7 @@ export function introFonts(design: TemplateDesign, titleFont: string): IntroFont
   if (custom) {
     const pick = (...keys: string[]) => custom.texts.find((item) => keys.includes(item.key));
     const toClass = (item: ReturnType<typeof pick>) =>
-      item ? `${FONT_CLASS[item.font]} ${WEIGHT_CLASS[item.weight]}`.trim() : '';
+      item ? `${CUSTOM_FONT_CLASS[item.font]} ${WEIGHT_CLASS[item.weight]}`.trim() : '';
     return {
       label: toClass(pick('label')),
       title: toClass(pick('title', 'name1')) || titleFont,

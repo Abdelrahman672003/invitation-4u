@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -6,8 +5,8 @@ import { Button } from '@/components/ui/Button';
 /** The panel each guide step opens ('' = none), in order. The last step points at the publish button. */
 export const GUIDE_STEPS = [
   { key: 'details', panel: 'details' },
-  { key: 'optional', panel: 'optional' },
-  { key: 'landing', panel: 'landing' },
+  { key: 'optional', panel: 'countdown' },
+  { key: 'landing', panel: 'gallery' },
   { key: 'rsvp', panel: 'rsvp' },
   { key: 'publish', panel: '' },
 ] as const;
@@ -39,7 +38,6 @@ export function EditorGuide({
   onStep,
   onFocusField,
   onClose,
-  sidebarWidth,
 }: {
   step: number;
   /** Required details still empty; the details step cannot be passed until this is empty. */
@@ -50,8 +48,6 @@ export function EditorGuide({
   /** Opens the editor at one of the missing fields so it can be filled in right away. */
   onFocusField: (key: string) => void;
   onClose: () => void;
-  /** Width of the editing panel, so on a laptop the card sits in the preview area beside it. */
-  sidebarWidth: number;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -63,8 +59,7 @@ export function EditorGuide({
     <div
       role="dialog"
       aria-label={t('editor.guide.label')}
-      className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] start-2 z-50 w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface p-3 shadow-lift sm:w-[min(22rem,calc(100vw-2rem))] md:bottom-6 md:start-[var(--guide-start)] md:rounded-2xl md:p-5"
-      style={{ '--guide-start': `${sidebarWidth + 24}px` } as CSSProperties}
+      className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] start-2 z-50 w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface p-3 shadow-lift sm:w-[min(22rem,calc(100vw-2rem))] md:bottom-6 md:end-6 md:rounded-2xl md:p-5"
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-brand-700">

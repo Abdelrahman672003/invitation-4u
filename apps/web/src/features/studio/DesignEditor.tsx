@@ -25,6 +25,7 @@ import {
   type InvitationContent,
   type TemplateDesign,
 } from '@invite/shared';
+import { CUSTOM_FONT_CLASS } from '@/components/invitation/customFonts';
 import { ThemePoster } from '@/components/invitation/ThemePoster';
 import { useToast } from '@/components/ui/Toast';
 import { ToggleRow as Toggle } from '@/components/ui/Toggle';
@@ -622,6 +623,13 @@ export function DesignEditor({
                           </option>
                         ))}
                       </select>
+                      {/* The chosen font, shown on a sample, in Arabic and Latin letters. */}
+                      <p
+                        className={`mt-1 truncate text-xl leading-snug text-ink ${CUSTOM_FONT_CLASS[item.font]}`}
+                        dir="auto"
+                      >
+                        سارة وعمر · Sara &amp; Omar
+                      </p>
                     </Labeled>
                     <Labeled label={t('builder.weight')}>
                       <select

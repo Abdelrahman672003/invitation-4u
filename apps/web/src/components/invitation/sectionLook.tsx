@@ -1,3 +1,4 @@
+import { CUSTOM_FONT_CLASS, CUSTOM_FONT_STYLE } from './customFonts';
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { TemplateDesign } from '@invite/shared';
 import { mediaUrl } from '@/lib/media';
@@ -108,37 +109,41 @@ export function lookFor(design: TemplateDesign): SectionLook {
       const decor = design.custom?.decor
         ? ({ kind: 'image', src: mediaUrl(design.custom.decor) } as const)
         : null;
-      if (font === 'script')
-        return {
-          heading: 'script',
-          tile: 'filled',
-          headingFont: 'font-script font-normal',
-          decor,
-          palette,
-        };
-      if (font === 'caps')
-        return {
-          heading: 'caps',
-          tile: 'line',
-          headingFont: 'font-caps font-light',
-          decor,
-          palette,
-        };
-      if (font === 'sans')
-        return {
-          heading: 'line',
-          tile: 'card',
-          headingFont: 'font-sans font-bold',
-          decor,
-          palette,
-        };
-      return {
-        heading: 'ornament',
-        tile: 'card',
-        headingFont: 'font-luxe font-semibold',
-        decor,
-        palette,
-      };
+      const fontClass = CUSTOM_FONT_CLASS[font];
+      switch (CUSTOM_FONT_STYLE[font]) {
+        case 'script':
+          return {
+            heading: 'script',
+            tile: 'filled',
+            headingFont: `${fontClass} font-normal`,
+            decor,
+            palette,
+          };
+        case 'caps':
+          return {
+            heading: 'caps',
+            tile: 'line',
+            headingFont: `${fontClass} font-light`,
+            decor,
+            palette,
+          };
+        case 'sans':
+          return {
+            heading: 'line',
+            tile: 'card',
+            headingFont: `${fontClass} font-bold`,
+            decor,
+            palette,
+          };
+        default:
+          return {
+            heading: 'ornament',
+            tile: 'card',
+            headingFont: `${fontClass} font-semibold`,
+            decor,
+            palette,
+          };
+      }
     }
     default:
       return { ...classic, palette };
@@ -174,44 +179,110 @@ function isDark(hex: string) {
 // eslint-disable-next-line react-refresh/only-export-components
 export function glass(palette: Palette, strength: 'soft' | 'strong' = 'soft'): CSSProperties {
   const dark = isDark(palette.surface);
-  const edge = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.7)';
-  const highlight = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.85)';
-  const alpha = strength === 'strong' ? ['d9', 'a6'] : ['b3', '70'];
   return {
-    background: `linear-gradient(135deg, ${palette.surface}${alpha[0]}, ${palette.surface}${alpha[1]})`,
-    backdropFilter: 'blur(18px) saturate(160%)',
-    WebkitBackdropFilter: 'blur(18px) saturate(160%)',
-    border: `1px solid ${edge}`,
-    boxShadow: `0 28px 60px -30px ${palette.text}55, 0 2px 6px ${palette.text}12, inset 0 1px 0 ${highlight}`,
+    // A quiet paper card: the page's surface colour, a fine accent hairline and a very soft shadow.
+    background: strength === 'strong' ? palette.surface : `${palette.surface}${dark ? '99' : 'cc'}`,
+    border: `1px solid ${palette.accent}33`,
+    boxShadow: `0 18px 40px -28px ${palette.text}40`,
   };
 }
 
-/** Soft blurred glows behind the whole page, so the glass has something to refract. */
-export function GlassBackdrop({ palette }: { palette: Palette }) {
-  const orbs = [
-    { top: '6%', side: 'start', size: 26, color: palette.accent, opacity: 0.28 },
-    { top: '22%', side: 'end', size: 22, color: palette.muted, opacity: 0.2 },
-    { top: '38%', side: 'start', size: 28, color: palette.accent, opacity: 0.22 },
-    { top: '55%', side: 'end', size: 26, color: palette.accent, opacity: 0.26 },
-    { top: '72%', side: 'start', size: 24, color: palette.muted, opacity: 0.2 },
-    { top: '88%', side: 'end', size: 28, color: palette.accent, opacity: 0.24 },
-  ] as const;
+/** A thin rule with a small diamond, used between the parts of the page. */
+export function Divider({ palette, className }: { palette: Palette; className?: string }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      {orbs.map((orb, index) => (
-        <span
-          key={index}
-          className="absolute rounded-full blur-3xl"
-          style={{
-            top: orb.top,
-            [orb.side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']: '-8rem',
-            width: `${orb.size}rem`,
-            height: `${orb.size}rem`,
-            background: orb.color,
-            opacity: orb.opacity,
-          }}
-        />
-      ))}
+    <div
+      aria-hidden
+      className={`mx-auto flex w-48 max-w-[60%] items-center gap-3 ${className ?? ''}`}
+    >
+      <span
+        className="h-px flex-1"
+        style={{ background: `linear-gradient(90deg, transparent, ${palette.accent})` }}
+      />
+      <span className="size-1.5 rotate-45" style={{ background: palette.accent }} />
+      <span
+        className="h-px flex-1"
+        style={{ background: `linear-gradient(270deg, transparent, ${palette.accent})` }}
+      />
+    </div>
+  );
+}
+
+/** A fine paper grain, drawn once as a tiny SVG so every template gets some material feel. */
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E\")";
+
+/**
+ * One continuous sheet behind the whole page: a soft vignette of the accent at the top and bottom and a
+ * fine paper grain, so the cover and the sections read as a single piece of paper.
+ */
+export function PageSheet({ palette }: { palette: Palette }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(120% 40% at 50% 0%, ${palette.accent}1f, transparent 70%), radial-gradient(120% 30% at 50% 100%, ${palette.accent}1f, transparent 70%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 opacity-[0.07] mix-blend-multiply"
+        style={{ backgroundImage: GRAIN }}
+      />
+    </div>
+  );
+}
+
+/** A thin double frame that stays around the screen while the page scrolls under it. */
+export function PageFrame({ palette, embedded }: { palette: Palette; embedded?: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none z-30 ${
+        embedded
+          ? 'absolute inset-2'
+          : 'fixed inset-y-2.5 start-1/2 w-[min(calc(100vw-1.25rem),47.5rem)] -translate-x-1/2 rtl:translate-x-1/2'
+      }`}
+      style={{ border: `1px solid ${palette.accent}`, borderRadius: 6 }}
+    >
+      <div
+        className="absolute inset-1 opacity-45"
+        style={{ border: `1px solid ${palette.accent}`, borderRadius: 3 }}
+      />
+    </div>
+  );
+}
+
+/** A round "seal" with the initials of the title, used to close the page. */
+export function Seal({
+  palette,
+  title,
+  fontClass,
+}: {
+  palette: Palette;
+  title: string;
+  fontClass: string;
+}) {
+  const initials = title
+    .split(/[\s&+،,]+/)
+    .filter(Boolean)
+    .map((word) => Array.from(word)[0])
+    .slice(0, 2)
+    .join(' ');
+  return (
+    <div
+      aria-hidden
+      className="mx-auto grid size-24 place-items-center rounded-full"
+      style={{
+        background: `radial-gradient(circle at 35% 30%, ${shade(palette.accent, 0.3)}, ${palette.accent} 55%, ${shade(palette.accent, -0.3)})`,
+        boxShadow: `0 14px 28px -12px ${palette.accent}, inset 0 0 0 4px ${palette.accent}, inset 0 0 0 5px rgba(255,255,255,.45)`,
+      }}
+    >
+      <span
+        className={`text-3xl leading-none ${fontClass}`}
+        style={{ color: 'rgba(255,255,255,.92)', textShadow: '0 1px 2px rgba(0,0,0,.35)' }}
+      >
+        {initials}
+      </span>
     </div>
   );
 }

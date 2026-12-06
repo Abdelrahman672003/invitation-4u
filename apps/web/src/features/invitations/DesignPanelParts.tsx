@@ -1,4 +1,5 @@
-import { Brush, Crown } from 'lucide-react';
+import { useState } from 'react';
+import { Brush, ChevronDown, Crown } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import type { TemplateDesign } from '@invite/shared';
@@ -49,34 +50,49 @@ export function PageColors({
   onChange: (colors: Palette | undefined) => void;
 }) {
   const { t } = useTranslation();
+  // Closed until the customer wants it: it is a premium extra, not part of the everyday editing.
+  const [open, setOpen] = useState(false);
   return (
-    <fieldset className="space-y-3 rounded-xl border border-line p-3">
-      <legend className="flex items-center gap-2 px-1 text-sm font-medium text-ink-soft">
+    <div className="rounded-xl border border-line">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center gap-2 px-3 py-2.5 text-start text-sm font-medium text-ink-soft hover:bg-sunken"
+      >
         <Crown className="size-4 text-gold-600" aria-hidden />
-        {t('editor.pageColors')}
-      </legend>
-      <p className="text-xs text-ink-soft">{t('editor.pageColorsHint')}</p>
-      <div className="space-y-2.5">
-        {KEYS.map((key) => (
-          <div key={key} className="flex items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 flex-1 text-ink-soft">{t(`builder.palette.${key}`)}</span>
-            <ColorInput
-              label={t(`builder.palette.${key}`)}
-              value={palette[key]}
-              onChange={(value) => onChange({ ...palette, [key]: value })}
-            />
+        <span className="flex-1">{t('editor.pageColors')}</span>
+        {colors && <span className="size-2 rounded-full bg-brand-600" aria-hidden />}
+        <ChevronDown
+          className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden
+        />
+      </button>
+      {open && (
+        <div className="space-y-3 border-t border-line p-3">
+          <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+            {KEYS.map((key) => (
+              <div key={key} className="flex items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 flex-1 text-ink-soft">{t(`builder.palette.${key}`)}</span>
+                <ColorInput
+                  label={t(`builder.palette.${key}`)}
+                  value={palette[key]}
+                  onChange={(value) => onChange({ ...palette, [key]: value })}
+                />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      {colors && (
-        <button
-          type="button"
-          className="text-sm text-brand-700 underline"
-          onClick={() => onChange(undefined)}
-        >
-          {t('editor.reset')}
-        </button>
+          {colors && (
+            <button
+              type="button"
+              className="text-sm text-brand-700 underline"
+              onClick={() => onChange(undefined)}
+            >
+              {t('editor.reset')}
+            </button>
+          )}
+        </div>
       )}
-    </fieldset>
+    </div>
   );
 }

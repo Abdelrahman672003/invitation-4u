@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ImagePlus, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
+import { Toggle } from '@/components/ui/Toggle';
 import { UploadBar } from '@/components/ui/UploadBar';
 import { ColorInput } from '@/components/ui/Pickers';
 import { cn } from '@/lib/cn';
@@ -20,6 +21,7 @@ export function AccordionSection({
   title,
   summary,
   warning,
+  toggle,
   open,
   onToggle,
   children,
@@ -30,13 +32,25 @@ export function AccordionSection({
   summary?: string;
   /** Set while required details are missing in this section: a small yellow sign shows, with this as its label. */
   warning?: string;
+  /** An on/off switch at the start of the header, for a part of the page the customer can hide. */
+  toggle?: { checked: boolean; onChange: (value: boolean) => void; label: string };
   open: boolean;
   onToggle: () => void;
   children: ReactNode;
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <h2>
+      <h2
+        className={cn(
+          toggle && 'flex items-center transition-colors',
+          toggle && open && 'bg-sunken',
+        )}
+      >
+        {toggle && (
+          <span className="ps-4">
+            <Toggle label={toggle.label} checked={toggle.checked} onChange={toggle.onChange} />
+          </span>
+        )}
         <button
           type="button"
           id={`${id}-trigger`}
@@ -46,6 +60,7 @@ export function AccordionSection({
           className={cn(
             'flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors hover:bg-sunken',
             open && 'bg-sunken',
+            toggle && !toggle.checked && 'opacity-60',
           )}
         >
           <span

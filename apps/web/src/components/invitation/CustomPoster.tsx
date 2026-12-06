@@ -1,3 +1,4 @@
+import { CUSTOM_FONT_CLASS } from './customFonts';
 import type { CSSProperties } from 'react';
 import type { CustomDesign, InvitationContent } from '@invite/shared';
 import { mediaUrl } from '@/lib/media';
@@ -10,13 +11,6 @@ export interface CustomParts {
   year: string;
 }
 
-const FONT_CLASS = {
-  script: 'font-script',
-  luxe: 'font-luxe',
-  caps: 'font-caps',
-  display: 'font-display',
-  sans: 'font-sans',
-} as const;
 const WEIGHT = { light: 300, regular: 400, bold: 700 } as const;
 const SHAPE_RADIUS = { rect: '0', arch: '999px 999px 0 0', oval: '50%' } as const;
 const ALIGN = { start: 'start', center: 'center', end: 'end' } as const;
@@ -132,7 +126,7 @@ export function CustomPoster({
         return (
           <p
             key={`${item.key}-${index}`}
-            className={`absolute whitespace-pre-line text-balance ${FONT_CLASS[item.font]}`}
+            className={`absolute whitespace-pre-line text-balance ${CUSTOM_FONT_CLASS[item.font]}`}
             style={style}
           >
             {value}

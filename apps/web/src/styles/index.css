@@ -11,6 +11,18 @@
   --font-luxe: 'Cormorant Garamond', 'El Messiri', ui-serif, Georgia, serif;
   --font-caps: 'Jost', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'El Messiri', 'IBM Plex Sans Arabic', ui-serif, Georgia, serif;
+  --font-amiri: 'Amiri', 'El Messiri', ui-serif, Georgia, serif;
+  --font-reemkufi: 'Reem Kufi', 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
+  --font-markazi: 'Markazi Text', 'Amiri', ui-serif, Georgia, serif;
+  --font-katibeh: 'Katibeh', 'Aref Ruqaa', cursive;
+  --font-lateef: 'Lateef', 'Amiri', ui-serif, serif;
+  --font-playfair: 'Playfair Display', 'Amiri', ui-serif, Georgia, serif;
+  --font-cinzel: 'Cinzel', 'Reem Kufi', ui-serif, Georgia, serif;
+  --font-dancing: 'Dancing Script', 'Aref Ruqaa', cursive;
+  --font-pinyon: 'Pinyon Script', 'Aref Ruqaa', cursive;
+  --font-allura: 'Allura', 'Aref Ruqaa', cursive;
+  --font-parisienne: 'Parisienne', 'Aref Ruqaa', cursive;
+  --font-italiana: 'Italiana', 'Reem Kufi', ui-serif, Georgia, serif;
 
   /* Surfaces & text */
   --color-canvas: #fffdf9;

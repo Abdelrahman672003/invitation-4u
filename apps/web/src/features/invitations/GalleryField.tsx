@@ -47,7 +47,9 @@ export function GalleryField({
       for (const [index, file] of chosen.entries()) {
         added.push(
           await uploadPhoto(invitationId, file, (fraction) =>
-            setPending((list) => list.map((tile) => (tile.id === index ? { ...tile, fraction } : tile))),
+            setPending((list) =>
+              list.map((tile) => (tile.id === index ? { ...tile, fraction } : tile)),
+            ),
           ),
         );
         setPending((list) => list.filter((tile) => tile.id !== index));
@@ -115,7 +117,6 @@ export function GalleryField({
         className="sr-only"
         onChange={(e) => void pick(e.target.files)}
       />
-      <p className="text-xs text-ink-soft">{t('editor.fields.galleryHint')}</p>
       <div role="radiogroup" aria-label={t('editor.fields.galleryLayout')} className="space-y-1.5">
         <p className="text-sm font-medium">{t('editor.fields.galleryLayout')}</p>
         <div className="grid grid-cols-3 gap-2">

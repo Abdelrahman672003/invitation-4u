@@ -1,32 +1,31 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
-  CircleHelp,
-  Crown,
-  FileText,
-  LayoutTemplate,
-  ListChecks,
-  Palette,
-  UserCheck,
+  BookOpen,
+  CalendarPlus,
   Check,
+  CircleHelp,
   CloudOff,
   Eye,
+  FileText,
+  Images,
+  ListChecks,
   Loader2,
+  MailOpen,
+  MapPin,
+  MessageSquareText,
+  MessagesSquare,
   Monitor,
+  Music,
+  Palette,
   Pencil,
   Plus,
+  Quote,
+  Shirt,
   Smartphone,
+  Timer,
   Trash2,
+  UserCheck,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -50,14 +49,14 @@ import { FontPicker } from './FontPicker';
 import { ColorInput, DateInput, TimeInput } from '@/components/ui/Pickers';
 import { EnvelopePicker } from './EnvelopePicker';
 import { PageColors, PosterEntry } from './DesignPanelParts';
-import { SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN, useSidebarWidth } from './useSidebarWidth';
+import { TemplateChooser } from './TemplateChooser';
+import { coverFields } from './coverFields';
 import { AccordionSection } from '@/features/studio/controls';
 import { Guestbook } from '@/components/invitation/Guestbook';
 import { guestbookLabels } from '@/components/invitation/guestbookLabels';
 import { Field, Input } from '@/components/ui/Field';
 import { Spinner } from '@/components/ui/Spinner';
 import { useTemplates } from '@/features/templates/api';
-import { TemplateThumb } from '@/features/templates/TemplateThumb';
 import { currentLocale } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { useInvitation } from './api';
@@ -158,6 +157,8 @@ function Panel({
   title,
   summary,
   warning,
+  toggle,
+  description,
   children,
 }: {
   id: string;
@@ -165,8 +166,13 @@ function Panel({
   title: string;
   summary?: string;
   warning?: string;
-  children: ReactNode;
+  /** A part of the page the customer can hide: its switch sits at the start of the header. */
+  toggle?: { checked: boolean; onChange: (value: boolean) => void; label: string };
+  /** What this section edits and where it shows, in plain words. */
+  description?: string;
+  children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const accordion = useContext(EditorAccordion);
   const isOpen = accordion.open === id;
   const firstRender = useRef(true);
@@ -191,10 +197,16 @@ function Panel({
       title={title}
       summary={summary}
       warning={warning}
+      toggle={toggle}
       open={isOpen}
       onToggle={() => accordion.toggle(id)}
     >
-      {children}
+      {description && <p className="text-sm text-ink-soft">{description}</p>}
+      {toggle && !toggle.checked ? (
+        <p className="text-sm text-ink-soft">{t('editor.help.off')}</p>
+      ) : (
+        children
+      )}
     </AccordionSection>
   );
 }
@@ -207,11 +219,7 @@ function MapUrlField({ value, onValid }: { value: string; onValid: (value: strin
   const [text, setText] = useState(value);
   const valid = text === '' || HTTPS_URL.test(text);
   return (
-    <Field
-      label={t('editor.fields.mapUrl')}
-      hint={t('editor.fields.mapUrlHint')}
-      error={valid ? undefined : t('validation.url')}
-    >
+    <Field label={t('editor.fields.mapUrl')} error={valid ? undefined : t('validation.url')}>
       {(p) => (
         <Input
           {...p}
@@ -270,7 +278,6 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
     setGuideStep(null);
   };
   const publishStep = guideStep === GUIDE_STEPS.length - 1;
-  const sidebarWidth = useSidebarWidth();
   const templates = useTemplates(invitation.categorySlug);
 
   const template =
@@ -283,50 +290,18 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
   const fieldError = (name: string) => serverFieldErrors[name];
   const { content: c } = draft;
 
-  const deviceButton = (value: 'desktop' | 'mobile', icon: ReactNode, label: string) => (
-    <button
-      type="button"
-      onClick={() => setDevice(value)}
-      aria-pressed={device === value}
-      aria-label={label}
-      className={cn(
-        'grid size-9 place-items-center rounded-full',
-        device === value ? 'bg-brand-700 text-white' : 'text-ink-soft hover:bg-sunken',
-      )}
-    >
-      {icon}
-    </button>
+  const shows = coverFields(design);
+  const help = (key: string) => t(`editor.help.${key}`);
+  /** The on/off switch of a part of the page that can be hidden. */
+  const section = (key: keyof typeof c.sections) => ({
+    checked: c.sections[key],
+    onChange: (value: boolean) => updateContent({ sections: { ...c.sections, [key]: value } }),
+    label: t(`editor.toggles.${key}`),
+  });
+  const group = (title: string) => (
+    <h3 className="px-1 pb-0.5 pt-4 text-sm font-semibold text-ink-soft first:pt-0">{title}</h3>
   );
-
-  const gridRef = useRef<HTMLDivElement>(null);
-  const resizing = useRef(false);
-  function startResize(event: ReactPointerEvent<HTMLDivElement>) {
-    resizing.current = true;
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // Dragging still works while the pointer stays over the handle.
-    }
-  }
-  function moveResize(event: ReactPointerEvent<HTMLDivElement>) {
-    const grid = gridRef.current;
-    if (!resizing.current || !grid) return;
-    const rect = grid.getBoundingClientRect();
-    const rtl = getComputedStyle(grid).direction === 'rtl';
-    const next = rtl ? rect.right - event.clientX : event.clientX - rect.left;
-    sidebarWidth.setWidth(Math.min(next, rect.width - 360));
-  }
-  function keyResize(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const rtl = gridRef.current ? getComputedStyle(gridRef.current).direction === 'rtl' : false;
-    const grow = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
-    const shrink = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
-    if (grow || shrink) {
-      event.preventDefault();
-      sidebarWidth.setWidth(sidebarWidth.width + (grow ? 24 : -24));
-    } else if (event.key === 'Home') {
-      sidebarWidth.setWidth(SIDEBAR_DEFAULT);
-    }
-  }
+  const clip = (text: string) => (text.trim() ? text.trim().slice(0, 60) : undefined);
 
   const sidebar = (
     <EditorAccordion.Provider
@@ -335,66 +310,44 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
         toggle: (id) => setOpenPanel((current) => (current === id ? '' : id)),
       }}
     >
-      <div className="space-y-3 p-3 sm:p-4">
+      <div className="mx-auto max-w-3xl space-y-3 p-4 sm:p-6">
+        {group(t('editor.groups.basics'))}
+
         <Panel
           id="design"
           icon={<Palette className="size-5" />}
           title={t('editor.sections.design')}
           summary={localized(template, uiLocale)}
+          description={help('design')}
         >
+          <TemplateChooser
+            current={template}
+            templates={templates.data ?? [template]}
+            onPick={(slug) => update({ templateSlug: slug })}
+          />
           <PosterEntry invitationId={invitation.id} active={Boolean(c.design.studio)} />
-          <div>
-            <p className="mb-2 text-sm font-medium text-ink-soft">{t('editor.fields.template')}</p>
-            <ul className="grid grid-cols-3 gap-2">
-              {templates.data?.map((item) => (
-                <li key={item.id} className="relative">
-                  {item.isPremium && (
-                    <span
-                      className="pointer-events-none absolute end-1.5 top-1.5 z-10 inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-gold-200 via-gold-300 to-gold-500 px-1.5 py-0.5 text-[0.65rem] font-semibold text-brand-900 shadow-soft"
-                      title={t('templates.premium')}
-                    >
-                      <Crown className="size-3" aria-hidden />
-                      {t('templates.premium')}
-                    </span>
-                  )}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="accent" className="text-sm font-medium text-ink-soft">
+                {t('editor.fields.accent')}
+              </label>
+              <div className="flex items-center gap-2">
+                <ColorInput
+                  id="accent"
+                  label={t('editor.fields.accent')}
+                  value={design.palette.accent}
+                  onChange={(accent) => updateContent({ design: { ...c.design, accent } })}
+                />
+                {c.design.accent && (
                   <button
                     type="button"
-                    onClick={() => update({ templateSlug: item.slug })}
-                    aria-pressed={item.slug === draft.templateSlug}
-                    aria-label={localized(item, uiLocale)}
-                    className={cn(
-                      'block w-full rounded-lg p-0.5 ring-2',
-                      item.slug === draft.templateSlug
-                        ? 'ring-brand-600'
-                        : 'ring-transparent hover:ring-line-strong',
-                    )}
+                    className="text-sm text-brand-700 underline"
+                    onClick={() => updateContent({ design: { ...c.design, accent: undefined } })}
                   >
-                    <TemplateThumb template={item} className="rounded-md" />
+                    {t('editor.reset')}
                   </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="accent" className="text-sm font-medium text-ink-soft">
-              {t('editor.fields.accent')}
-            </label>
-            <div className="flex items-center gap-2">
-              <ColorInput
-                id="accent"
-                label={t('editor.fields.accent')}
-                value={design.palette.accent}
-                onChange={(accent) => updateContent({ design: { ...c.design, accent } })}
-              />
-              {c.design.accent && (
-                <button
-                  type="button"
-                  className="text-sm text-brand-700 underline"
-                  onClick={() => updateContent({ design: { ...c.design, accent: undefined } })}
-                >
-                  {t('editor.reset')}
-                </button>
-              )}
+                )}
+              </div>
             </div>
           </div>
           <PageColors
@@ -410,6 +363,7 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
           title={t('editor.sections.details')}
           summary={c.headline || undefined}
           warning={Object.keys(missing).length > 0 ? t('editor.readiness') : undefined}
+          description={help('details')}
         >
           <div className="space-y-1.5">
             <p className="text-sm font-medium text-ink-soft">{t('editor.fields.language')}</p>
@@ -434,23 +388,27 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
             </div>
           </div>
           {isPosterTheme(design.theme) && (design.theme !== 'custom' || design.custom?.photo) && (
-            <PhotoField
-              invitationId={invitation.id}
-              value={c.photo}
-              onChange={(photo) => updateContent({ photo })}
-            />
-          )}
-          <Field label={t('editor.fields.hostLine')} error={fieldError('content.hostLine')}>
-            {(p) => (
-              <Input
-                {...p}
-                value={c.hostLine}
-                placeholder={t('editor.placeholders.hostLine')}
-                maxLength={80}
-                onChange={(e) => updateContent({ hostLine: e.target.value })}
+            <div className="space-y-1.5">
+              <PhotoField
+                invitationId={invitation.id}
+                value={c.photo}
+                onChange={(photo) => updateContent({ photo })}
               />
-            )}
-          </Field>
+            </div>
+          )}
+          {shows.hostLine && (
+            <Field label={t('editor.fields.hostLine')} error={fieldError('content.hostLine')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={c.hostLine}
+                  placeholder={t('editor.placeholders.hostLine')}
+                  maxLength={80}
+                  onChange={(e) => updateContent({ hostLine: e.target.value })}
+                />
+              )}
+            </Field>
+          )}
           <div data-editor-field="headline">
             <Field label={t('editor.fields.headline')} error={fieldError('content.headline')}>
               {(p) => (
@@ -464,18 +422,20 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               )}
             </Field>
           </div>
-          <Field label={t('editor.fields.occasionLine')}>
-            {(p) => (
-              <Input
-                {...p}
-                value={c.occasionLine}
-                placeholder={t('editor.placeholders.occasionLine')}
-                maxLength={100}
-                onChange={(e) => updateContent({ occasionLine: e.target.value })}
-              />
-            )}
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
+          {shows.occasionLine && (
+            <Field label={t('editor.fields.occasionLine')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={c.occasionLine}
+                  placeholder={t('editor.placeholders.occasionLine')}
+                  maxLength={100}
+                  onChange={(e) => updateContent({ occasionLine: e.target.value })}
+                />
+              )}
+            </Field>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
             <div data-editor-field="eventDate">
               <Field label={t('editor.fields.date')} error={fieldError('eventDate')}>
                 {(p) => (
@@ -489,17 +449,24 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
                 )}
               </Field>
             </div>
-            <Field label={t('editor.fields.time')} error={fieldError('content.time')}>
-              {(p) => (
-                <TimeInput
-                  id={p.id}
-                  aria-describedby={p['aria-describedby']}
-                  invalid={p.invalid}
-                  value={c.time}
-                  onChange={(time) => updateContent({ time })}
-                />
-              )}
-            </Field>
+            <div className="space-y-2">
+              <Field label={t('editor.fields.time')} error={fieldError('content.time')}>
+                {(p) => (
+                  <TimeInput
+                    id={p.id}
+                    aria-describedby={p['aria-describedby']}
+                    invalid={p.invalid}
+                    value={c.time}
+                    onChange={(time) => updateContent({ time })}
+                  />
+                )}
+              </Field>
+              <Toggle
+                label={t('editor.toggles.time')}
+                checked={c.sections.time}
+                onChange={(value) => updateContent({ sections: { ...c.sections, time: value } })}
+              />
+            </div>
           </div>
           <div data-editor-field="venueName">
             <Field label={t('editor.fields.venueName')}>
@@ -514,24 +481,43 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               )}
             </Field>
           </div>
-          <Field label={t('editor.fields.venueAddress')}>
-            {(p) => (
-              <Input
-                {...p}
-                value={c.venueAddress}
-                placeholder={t('editor.placeholders.venueAddress')}
-                maxLength={200}
-                onChange={(e) => updateContent({ venueAddress: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label={t('editor.fields.message')} hint={`${c.message.length}/400`}>
+          <div className="space-y-2">
+            <Field label={t('editor.fields.venueAddress')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  value={c.venueAddress}
+                  placeholder={t('editor.placeholders.venueAddress')}
+                  maxLength={200}
+                  onChange={(e) => updateContent({ venueAddress: e.target.value })}
+                />
+              )}
+            </Field>
+            <Toggle
+              label={t('editor.toggles.address')}
+              checked={c.sections.address}
+              onChange={(value) => updateContent({ sections: { ...c.sections, address: value } })}
+            />
+          </div>
+        </Panel>
+
+        {group(t('editor.groups.sections'))}
+
+        <Panel
+          id="message"
+          icon={<MessageSquareText className="size-5" />}
+          title={t('editor.sections.message')}
+          summary={clip(c.message)}
+          toggle={section('message')}
+          description={help('message')}
+        >
+          <Field label={t('editor.fields.message')}>
             {(p) => (
               <textarea
                 id={p.id}
                 aria-describedby={p['aria-describedby']}
                 className={textareaClass}
-                rows={3}
+                rows={4}
                 maxLength={400}
                 value={c.message}
                 placeholder={t('editor.placeholders.message')}
@@ -542,52 +528,19 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
         </Panel>
 
         <Panel
-          id="optional"
-          icon={<ListChecks className="size-5" />}
-          title={t('editor.sections.optional')}
+          id="verse"
+          icon={<Quote className="size-5" />}
+          title={t('editor.sections.verse')}
+          summary={clip(c.verse)}
+          toggle={section('verse')}
+          description={help('verse')}
         >
-          {(
-            [
-              'time',
-              'address',
-              'message',
-              'countdown',
-              'story',
-              'schedule',
-              'details',
-              'envelope',
-              'calendar',
-              'guestbook',
-              'gallery',
-            ] as const
-          ).map((key) => (
-            <Toggle
-              key={key}
-              label={t(`editor.toggles.${key}`)}
-              checked={c.sections[key]}
-              onChange={(value) => updateContent({ sections: { ...c.sections, [key]: value } })}
-            />
-          ))}
-          {c.sections.envelope && (
-            <EnvelopePicker
-              value={c.envelopeStyle}
-              palette={design.palette}
-              onChange={(envelopeStyle) => updateContent({ envelopeStyle })}
-            />
-          )}
-        </Panel>
-
-        <Panel
-          id="landing"
-          icon={<LayoutTemplate className="size-5" />}
-          title={t('editor.sections.landing')}
-        >
-          <Field label={t('editor.fields.verse')} hint={`${c.verse.length}/300`}>
+          <Field label={t('editor.fields.verse')}>
             {(p) => (
               <textarea
                 id={p.id}
                 className={textareaClass}
-                rows={3}
+                rows={4}
                 maxLength={300}
                 value={c.verse}
                 placeholder={t('editor.placeholders.verse')}
@@ -602,25 +555,31 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               onChange={(verseFont) => updateContent({ verseFont })}
             />
           )}
-          <GalleryField
-            invitationId={invitation.id}
-            value={c.gallery}
-            layout={c.galleryLayout}
-            onChange={(gallery) => updateContent({ gallery })}
-            onLayoutChange={(galleryLayout) => updateContent({ galleryLayout })}
-          />
-          <MusicField
-            invitationId={invitation.id}
-            value={c.music}
-            onChange={(music) => updateContent({ music })}
-          />
-          <Field label={t('editor.fields.story')} hint={`${c.story.length}/600`}>
+        </Panel>
+
+        <Panel
+          id="countdown"
+          icon={<Timer className="size-5" />}
+          title={t('editor.sections.countdown')}
+          toggle={section('countdown')}
+          description={help('countdown')}
+        />
+
+        <Panel
+          id="story"
+          icon={<BookOpen className="size-5" />}
+          title={t('editor.sections.story')}
+          summary={clip(c.story)}
+          toggle={section('story')}
+          description={help('story')}
+        >
+          <Field label={t('editor.fields.story')}>
             {(p) => (
               <textarea
                 id={p.id}
                 aria-describedby={p['aria-describedby']}
                 className={textareaClass}
-                rows={4}
+                rows={5}
                 maxLength={600}
                 value={c.story}
                 placeholder={t('editor.placeholders.story')}
@@ -635,8 +594,17 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               onChange={(storyFont) => updateContent({ storyFont })}
             />
           )}
+        </Panel>
+
+        <Panel
+          id="schedule"
+          icon={<ListChecks className="size-5" />}
+          title={t('editor.sections.schedule')}
+          summary={c.schedule.length ? String(c.schedule.length) : undefined}
+          toggle={section('schedule')}
+          description={help('schedule')}
+        >
           <div>
-            <p className="mb-2 text-sm font-medium text-ink-soft">{t('editor.fields.schedule')}</p>
             <ul className="space-y-2">
               {c.schedule.map((item, index) => (
                 <li key={index} className="flex items-center gap-2">
@@ -690,6 +658,16 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               </button>
             )}
           </div>
+        </Panel>
+
+        <Panel
+          id="notes"
+          icon={<Shirt className="size-5" />}
+          title={t('editor.sections.notes')}
+          summary={clip(c.dressCode)}
+          toggle={section('details')}
+          description={help('notes')}
+        >
           <Field label={t('editor.fields.dressCode')}>
             {(p) => (
               <Input
@@ -701,13 +679,13 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               />
             )}
           </Field>
-          <Field label={t('editor.fields.notes')} hint={`${c.notes.length}/300`}>
+          <Field label={t('editor.fields.notes')}>
             {(p) => (
               <textarea
                 id={p.id}
                 aria-describedby={p['aria-describedby']}
                 className={textareaClass}
-                rows={2}
+                rows={3}
                 maxLength={300}
                 value={c.notes}
                 placeholder={t('editor.placeholders.notes')}
@@ -715,69 +693,163 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
               />
             )}
           </Field>
+        </Panel>
+
+        <Panel
+          id="map"
+          icon={<MapPin className="size-5" />}
+          title={t('editor.sections.map')}
+          description={help('map')}
+        >
           <MapUrlField value={c.mapUrl} onValid={(mapUrl) => updateContent({ mapUrl })} />
         </Panel>
 
-        <Panel id="rsvp" icon={<UserCheck className="size-5" />} title={t('editorRsvp.title')}>
-          <Toggle
-            label={t('editorRsvp.enabled')}
-            checked={c.rsvp.enabled}
-            onChange={(value) => updateContent({ rsvp: { ...c.rsvp, enabled: value } })}
+        <Panel
+          id="calendar"
+          icon={<CalendarPlus className="size-5" />}
+          title={t('editor.sections.calendar')}
+          toggle={section('calendar')}
+          description={help('calendar')}
+        />
+
+        <Panel
+          id="gallery"
+          icon={<Images className="size-5" />}
+          title={t('editor.sections.gallery')}
+          summary={c.gallery.length ? String(c.gallery.length) : undefined}
+          toggle={section('gallery')}
+          description={help('gallery')}
+        >
+          <GalleryField
+            invitationId={invitation.id}
+            value={c.gallery}
+            layout={c.galleryLayout}
+            onChange={(gallery) => updateContent({ gallery })}
+            onLayoutChange={(galleryLayout) => updateContent({ galleryLayout })}
           />
-          {c.rsvp.enabled && (
-            <>
-              <Toggle
-                label={t('editorRsvp.askAttendees')}
-                checked={c.rsvp.askAttendees}
-                onChange={(value) => updateContent({ rsvp: { ...c.rsvp, askAttendees: value } })}
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label={t('editorRsvp.max')}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={c.rsvp.maxPerResponse}
-                      onChange={(e) =>
-                        updateContent({
-                          rsvp: {
-                            ...c.rsvp,
-                            maxPerResponse: Math.min(20, Math.max(1, Number(e.target.value) || 1)),
-                          },
-                        })
-                      }
-                    />
-                  )}
-                </Field>
-                <Field label={t('editorRsvp.deadline')} error={fieldError('rsvpDeadline')}>
-                  {(p) => (
-                    <DateInput
-                      id={p.id}
-                      aria-describedby={p['aria-describedby']}
-                      invalid={p.invalid}
-                      value={draft.rsvpDeadline ?? ''}
-                      onChange={(value) => update({ rsvpDeadline: value || null })}
-                    />
-                  )}
-                </Field>
-              </div>
-            </>
-          )}
+        </Panel>
+
+        <Panel
+          id="music"
+          icon={<Music className="size-5" />}
+          title={t('editor.sections.music')}
+          description={help('music')}
+        >
+          <MusicField
+            invitationId={invitation.id}
+            value={c.music}
+            onChange={(music) => updateContent({ music })}
+          />
+        </Panel>
+
+        <Panel
+          id="envelope"
+          icon={<MailOpen className="size-5" />}
+          title={t('editor.sections.envelope')}
+          toggle={section('envelope')}
+          description={help('envelope')}
+        >
+          <EnvelopePicker
+            value={c.envelopeStyle}
+            palette={design.palette}
+            onChange={(envelopeStyle) => updateContent({ envelopeStyle })}
+          />
+        </Panel>
+
+        <Panel
+          id="guestbook"
+          icon={<MessagesSquare className="size-5" />}
+          title={t('editor.sections.guestbook')}
+          toggle={section('guestbook')}
+          description={help('guestbook')}
+        />
+
+        {group(t('editor.groups.guests'))}
+
+        <Panel
+          id="rsvp"
+          icon={<UserCheck className="size-5" />}
+          title={t('editorRsvp.title')}
+          toggle={{
+            checked: c.rsvp.enabled,
+            onChange: (value) => updateContent({ rsvp: { ...c.rsvp, enabled: value } }),
+            label: t('editorRsvp.enabled'),
+          }}
+          description={help('rsvp')}
+        >
+          <Toggle
+            label={t('editorRsvp.askAttendees')}
+            checked={c.rsvp.askAttendees}
+            onChange={(value) => updateContent({ rsvp: { ...c.rsvp, askAttendees: value } })}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('editorRsvp.max')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={c.rsvp.maxPerResponse}
+                  onChange={(e) =>
+                    updateContent({
+                      rsvp: {
+                        ...c.rsvp,
+                        maxPerResponse: Math.min(20, Math.max(1, Number(e.target.value) || 1)),
+                      },
+                    })
+                  }
+                />
+              )}
+            </Field>
+            <Field label={t('editorRsvp.deadline')} error={fieldError('rsvpDeadline')}>
+              {(p) => (
+                <DateInput
+                  id={p.id}
+                  aria-describedby={p['aria-describedby']}
+                  invalid={p.invalid}
+                  value={draft.rsvpDeadline ?? ''}
+                  onChange={(value) => update({ rsvpDeadline: value || null })}
+                />
+              )}
+            </Field>
+          </div>
         </Panel>
       </div>
     </EditorAccordion.Provider>
   );
 
+  const deviceButton = (value: 'desktop' | 'mobile', icon: ReactNode, label: string) => (
+    <button
+      type="button"
+      onClick={() => setDevice(value)}
+      aria-pressed={device === value}
+      aria-label={label}
+      title={label}
+      className={cn(
+        'grid size-9 place-items-center rounded-full',
+        device === value ? 'bg-brand-700 text-white' : 'text-ink-soft hover:bg-surface',
+      )}
+    >
+      {icon}
+    </button>
+  );
+
   const preview = (
-    <div className="flex justify-center p-4 sm:p-8">
+    <div className="flex justify-center p-4">
       <div
         className={cn(
           'w-full transition-[max-width] duration-300',
           device === 'mobile' ? 'max-w-[24rem]' : 'max-w-4xl',
         )}
       >
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-xs text-ink-soft">{t('editor.preview')}</p>
+          <div className="flex gap-1 max-md:hidden">
+            {deviceButton('mobile', <Smartphone className="size-4" />, t('editor.mobilePreview'))}
+            {deviceButton('desktop', <Monitor className="size-4" />, t('editor.desktopPreview'))}
+          </div>
+        </div>
         <InvitationLanding
           embedded
           design={design}
@@ -816,16 +888,12 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
           value={draft.title}
           maxLength={120}
           onChange={(e) => update({ title: e.target.value })}
-          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-base font-semibold hover:border-line focus:border-brand-500 focus:outline-none sm:max-w-sm sm:basis-0 sm:text-lg"
+          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-base font-semibold shadow-field hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:max-w-sm sm:basis-0 sm:text-lg"
         />
         <Badge tone="neutral" className="max-sm:hidden">
           {t('status.DRAFT')}
         </Badge>
         <SaveStatus state={state} onRetry={retry} />
-        <div className="ms-auto hidden items-center gap-1 md:flex">
-          {deviceButton('mobile', <Smartphone className="size-4" />, t('editor.mobilePreview'))}
-          {deviceButton('desktop', <Monitor className="size-4" />, t('editor.desktopPreview'))}
-        </div>
         <ButtonLink
           to={`/invitations/${invitation.id}/manage`}
           size="sm"
@@ -854,7 +922,6 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
             onStep={goToGuideStep}
             onFocusField={focusField}
             onClose={closeGuide}
-            sidebarWidth={sidebarWidth.width}
           />
         )}
       </div>
@@ -889,36 +956,21 @@ function Editor({ invitation }: { invitation: InvitationDto }) {
       </div>
 
       <div
-        ref={gridRef}
-        className="relative grid min-h-0 flex-1 md:grid-cols-[var(--sidebar-w)_1fr]"
-        style={{ '--sidebar-w': `${sidebarWidth.width}px` } as CSSProperties}
+        className={cn(
+          'relative grid min-h-0 flex-1',
+          device === 'mobile'
+            ? 'md:grid-cols-[minmax(0,1fr)_29rem]'
+            : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+        )}
       >
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label={t('editor.resize')}
-          aria-valuemin={SIDEBAR_MIN}
-          aria-valuemax={SIDEBAR_MAX}
-          aria-valuenow={sidebarWidth.width}
-          tabIndex={0}
-          title={t('editor.resizeHint')}
-          className="absolute inset-y-0 z-20 hidden w-2 -translate-x-1/2 cursor-col-resize touch-none transition-colors hover:bg-brand-600/30 focus-visible:bg-brand-600/40 md:block rtl:translate-x-1/2"
-          style={{ insetInlineStart: sidebarWidth.width }}
-          onPointerDown={startResize}
-          onPointerMove={moveResize}
-          onPointerUp={() => (resizing.current = false)}
-          onPointerCancel={() => (resizing.current = false)}
-          onDoubleClick={sidebarWidth.reset}
-          onKeyDown={keyResize}
-        />
         <aside
           className={cn(
-            'min-h-0 overflow-y-auto overscroll-contain border-line bg-surface pb-24 md:border-e md:pb-0',
+            'min-h-0 overflow-y-auto overscroll-contain border-line bg-canvas pb-24 md:border-e md:pb-0',
             tab === 'preview' && 'hidden md:block',
           )}
         >
           {Object.keys(missing).length > 0 && (
-            <div className="px-5 pt-5">
+            <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6">
               <Alert tone="info" title={t('editor.readiness')}>
                 <ul className="list-inside list-disc">
                   {Object.keys(missing).map((key) => (

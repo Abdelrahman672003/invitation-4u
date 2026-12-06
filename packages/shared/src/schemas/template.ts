@@ -44,7 +44,29 @@ export const CUSTOM_TEXT_KEYS = [
   'venue',
   'address',
 ] as const;
-export const CUSTOM_TEXT_FONTS = ['script', 'luxe', 'caps', 'display', 'sans'] as const;
+/**
+ * Fonts a designer can give a line of text. The first five are the original set; the rest add Arabic
+ * calligraphy and naskh faces plus formal Latin serifs and scripts, each with an Arabic fallback.
+ */
+export const CUSTOM_TEXT_FONTS = [
+  'script',
+  'luxe',
+  'caps',
+  'display',
+  'sans',
+  'amiri',
+  'reemkufi',
+  'markazi',
+  'katibeh',
+  'lateef',
+  'playfair',
+  'cinzel',
+  'dancing',
+  'pinyon',
+  'allura',
+  'parisienne',
+  'italiana',
+] as const;
 export const CUSTOM_PHOTO_SHAPES = ['rect', 'arch', 'oval'] as const;
 
 export const paletteSchema = z.object({

@@ -87,7 +87,6 @@ export function PhotoField({
         />
       </div>
       {busy && <UploadBar fraction={progress} label={t('editor.fields.uploading')} />}
-      <p className="text-xs text-ink-soft">{t('editor.fields.photoHint')}</p>
       {error && (
         <p role="alert" className="text-sm text-danger-600">
           {t('validation.photo')}

@@ -94,6 +94,7 @@ export const invitationContentSchema = z.object({
       time: z.boolean().default(true),
       address: z.boolean().default(true),
       message: z.boolean().default(true),
+      verse: z.boolean().default(true),
       countdown: z.boolean().default(true),
       story: z.boolean().default(true),
       schedule: z.boolean().default(true),

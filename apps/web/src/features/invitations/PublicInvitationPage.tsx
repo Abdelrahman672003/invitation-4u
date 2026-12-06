@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import i18n from 'i18next';
 import { type PublicInvitationDto, type RsvpResponse } from '@invite/shared';
 import { InvitationLanding } from '@/components/invitation/InvitationLanding';
+import { shade } from '@/components/invitation/sectionLook';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Card';
@@ -70,16 +71,19 @@ function Invitation({ data }: { data: PublicInvitationDto }) {
   });
 
   return (
-    <InvitationLanding
-      design={design}
-      content={data.content}
-      text={text}
-      eventDate={data.eventDate}
-      locale={data.contentLocale}
-      watermark={data.watermark}
-      rsvp={data.rsvp.enabled ? <RsvpForm data={data} /> : undefined}
-      guestbook={<PublicGuestbook data={data} palette={design.palette} />}
-    />
+    <div style={{ background: shade(design.palette.background, -0.08) }}>
+      <InvitationLanding
+        className="mx-auto max-w-[48rem] shadow-2xl"
+        design={design}
+        content={data.content}
+        text={text}
+        eventDate={data.eventDate}
+        locale={data.contentLocale}
+        watermark={data.watermark}
+        rsvp={data.rsvp.enabled ? <RsvpForm data={data} /> : undefined}
+        guestbook={<PublicGuestbook data={data} palette={design.palette} />}
+      />
+    </div>
   );
 }
 
